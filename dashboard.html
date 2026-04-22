@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard • PROJEX AUTH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #3b82f6; --border: rgba(255,255,255,0.08); }
+        * { box-sizing: border-box; }
+        body { background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        input, select { background: #0a0a0a; border: 1px solid var(--border); color: white; border-radius: 0; transition: 0.2s; }
+        input:focus, select:focus { border-color: var(--blue); outline: none; }
+        .sidebar { width: 220px; border-right: 1px solid var(--border); min-height: 100vh; background: #050505; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px; color: #666; transition: all 0.2s; cursor: pointer; font-family: 'JetBrains Mono', monospace; border-left: 2px solid transparent; }
+        .nav-item:hover { color: #fff; background: rgba(255,255,255,0.03); }
+        .nav-item.active { color: var(--blue); border-left-color: var(--blue); background: rgba(59,130,246,0.05); }
+        .stat-card { border: 1px solid var(--border); background: #050505; padding: 24px; }
+        .stat-card .value { font-size: 2rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .app-card { border: 1px solid var(--border); background: #050505; transition: all 0.2s; cursor: pointer; display: block; }
+        .app-card:hover { border-color: var(--blue); background: rgba(59,130,246,0.05); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.1); }
+        .btn-primary { background: var(--blue); color: #000; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 12px; transition: all 0.2s; border: none; cursor: pointer; }
+        .btn-primary:hover { background: #60a5fa; }
+        .btn-ghost { border: 1px solid var(--border); color: #666; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: transparent; cursor: pointer; transition: all 0.2s; }
+        .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+        #toast { position: fixed; bottom: 24px; right: 24px; background: var(--blue); color: #000; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-weight: bold; z-index: 9999; display: none; font-size: 12px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); }
+        .modal-overlay.open { display: flex; }
+        .modal-box { width: 100%; max-width: 440px; border: 1px solid var(--border); background: #050505; padding: 32px; }
+        .activity-item { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 12px 0; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+        .dot-blue { width: 8px; height: 8px; background: var(--blue); flex-shrink: 0; }
+        .dot-green { width: 8px; height: 8px; background: #22c55e; flex-shrink: 0; }
+        .dot-red { width: 8px; height: 8px; background: #ef4444; flex-shrink: 0; }
+        select option { background: #111; }
+    </style>
+</head>
+<body class="flex">
+<div id="toast"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar flex flex-col">
+    <div class="p-6 border-b border-white/5">
+        <div class="flex items-center gap-x-2">
+            <div class="bg-[#3b82f6] text-black font-bold px-2 py-1 text-xs mono">PA</div>
+            <span class="font-bold tracking-wider text-sm">PROJEX<span class="text-[#3b82f6]">AUTH</span></span>
+        </div>
+    </div>
+    <div class="p-3 flex-1">
+        <div class="text-xs mono text-gray-600 px-3 py-2 tracking-widest">NAVIGATION</div>
+        <div class="nav-item active" onclick="setView('overview')">📊 OVERVIEW</div>
+        <div class="nav-item" onclick="setView('apps')">🖧 APPLICATIONS</div>
+        <div class="nav-item" onclick="setView('activity')">📋 ACTIVITY LOG</div>
+        <div class="text-xs mono text-gray-600 px-3 py-2 tracking-widest mt-4">ACCOUNT</div>
+        <a href="/docs" class="nav-item">📖 API DOCS</a>
+        <div class="nav-item" onclick="logout()">🚪 LOGOUT</div>
+    </div>
+    <div class="p-4 border-t border-white/5">
+        <div class="text-xs mono text-gray-600" id="sidebar-email">loading...</div>
+        <div class="text-xs mono text-[#3b82f6] mt-1">PRO PLAN</div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="flex-1 flex flex-col min-h-screen overflow-hidden">
+    <!-- Top nav -->
+    <header class="flex items-center justify-between px-8 py-4 border-b border-white/5">
+        <h1 class="font-bold tracking-wider text-base" id="page-title">OVERVIEW</h1>
+        <div class="flex items-center gap-x-3">
+            <button onclick="openModal('modal-create')" class="btn-primary px-5 py-2 flex items-center gap-x-2">+ NEW APPLICATION</button>
+        </div>
+    </header>
+
+    <!-- OVERVIEW VIEW -->
+    <main id="view-overview" class="p-8">
+        <!-- Stats grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="stat-card">
+                <div class="text-xs mono text-gray-500 tracking-widest mb-2">TOTAL APPS</div>
+                <div class="value text-[#3b82f6]" id="stat-apps">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-xs mono text-gray-500 tracking-widest mb-2">TOTAL USERS</div>
+                <div class="value text-white" id="stat-users">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-xs mono text-gray-500 tracking-widest mb-2">ACTIVE LICENSES</div>
+                <div class="value text-green-400" id="stat-licenses">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="text-xs mono text-gray-500 tracking-widest mb-2">BANNED COUNT</div>
+                <div class="value text-red-400" id="stat-banned">—</div>
+            </div>
+        </div>
+
+        <!-- Apps grid + activity -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-2">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="mono text-xs text-gray-400 tracking-widest">YOUR APPLICATIONS</span>
+                    <button onclick="setView('apps')" class="mono text-xs text-[#3b82f6] hover:underline">View all →</button>
+                </div>
+                <div id="overview-apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-dashed border-white/10 p-8 text-center text-gray-600 mono text-xs col-span-2">LOADING...</div>
+                </div>
+            </div>
+            <div>
+                <div class="mono text-xs text-gray-400 tracking-widest mb-4">RECENT ACTIVITY</div>
+                <div id="activity-feed">
+                    <div class="activity-item"><div class="dot-blue"></div><div><div class="text-white text-xs">Dashboard loaded</div><div class="text-gray-600 text-xs mono">just now</div></div></div>
+                    <div class="activity-item"><div class="dot-green"></div><div><div class="text-white text-xs">Auth session active</div><div class="text-gray-600 text-xs mono">auto</div></div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- APPS VIEW -->
+    <main id="view-apps" class="p-8 hidden">
+        <div class="flex items-center justify-between mb-6">
+            <span class="mono text-xs text-gray-400 tracking-widest">ALL APPLICATIONS</span>
+            <div class="flex gap-x-3">
+                <input id="app-search" type="text" placeholder="Search apps..." class="px-4 py-2 mono text-xs w-48">
+                <button onclick="openModal('modal-create')" class="btn-primary px-5 py-2">+ NEW APP</button>
+            </div>
+        </div>
+        <div id="apps-grid-full" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="border border-dashed border-white/10 p-8 text-center text-gray-600 mono text-xs col-span-3">LOADING...</div>
+        </div>
+    </main>
+
+    <!-- ACTIVITY VIEW -->
+    <main id="view-activity" class="p-8 hidden">
+        <div class="mono text-xs text-gray-400 tracking-widest mb-6">ACTIVITY LOG</div>
+        <div class="border border-white/5 bg-[#050505] p-6">
+            <div id="full-activity-feed" class="space-y-0">
+                <div class="activity-item"><div class="dot-green"></div><div><div class="text-white text-xs">Dashboard session started</div><div class="text-gray-600 text-xs mono" id="login-time">—</div></div></div>
+                <div class="activity-item"><div class="dot-blue"></div><div><div class="text-white text-xs">Applications fetched</div><div class="text-gray-600 text-xs mono">on load</div></div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CREATE APP MODAL -->
+<div class="modal-overlay" id="modal-create">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold mb-1 tracking-wider mono">DEPLOY_APPLICATION</h3>
+        <p class="text-xs text-gray-500 mono mb-6">Each app has isolated users, licenses, and API access.</p>
+        <label class="text-xs mono text-gray-400 mb-2 block tracking-widest">APPLICATION NAME</label>
+        <input id="app-name-input" type="text" class="w-full px-4 py-3 mono text-sm mb-2" placeholder="e.g. MyLoader v2">
+        <div class="flex gap-x-2 mt-6">
+            <button onclick="closeModal('modal-create')" class="btn-ghost flex-1 py-3">CANCEL</button>
+            <button onclick="createApplication(this)" class="btn-primary flex-1 py-3 tracking-widest">INITIALIZE →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = "https://projexauth.site/v1";
+const token = localStorage.getItem("r_auth_token");
+if (!token) window.location.href = "/auth";
+
+function showToast(msg, type='info') {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.background = type === 'err' ? '#ef4444' : '#3b82f6';
+    t.style.color = '#000';
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 3000);
+}
+
+function getHeaders() { return { "Content-Type": "application/json", "Authorization": `Bearer ${token}` }; }
+function logout() { localStorage.clear(); window.location.href = "/"; }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Decode email from JWT
+try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    document.getElementById('sidebar-email').textContent = payload.sub || 'user';
+    document.getElementById('login-time').textContent = new Date().toLocaleTimeString();
+} catch(e) {}
+
+let allApps = [];
+
+function setView(v) {
+    ['overview','apps','activity'].forEach(id => {
+        document.getElementById('view-'+id).classList.add('hidden');
+    });
+    document.getElementById('view-'+v).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    
+    const titles = { overview: 'OVERVIEW', apps: 'APPLICATIONS', activity: 'ACTIVITY LOG' };
+    document.getElementById('page-title').textContent = titles[v] || v.toUpperCase();
+    
+    if (v === 'apps') renderAppsGrid();
+}
+
+function appCardHTML(app) {
+    return `
+    <a href="/app?id=${app.app_id}&name=${encodeURIComponent(app.name)}" class="app-card block p-6">
+        <div class="flex justify-between items-start mb-4">
+            <div class="w-10 h-10 bg-[#3b82f6]/10 border border-[#3b82f6]/20 flex items-center justify-center text-lg">🖧</div>
+            <div class="flex items-center gap-2 text-xs mono text-[#3b82f6]">
+                <div class="w-2 h-2 bg-[#3b82f6]"></div> ACTIVE
+            </div>
+        </div>
+        <h3 class="text-base font-bold mb-1 tracking-wide">${escHtml(app.name)}</h3>
+        <p class="mono text-xs text-gray-600 truncate mb-4">${app.app_id}</p>
+        <div class="flex items-center justify-between text-xs mono text-gray-500">
+            <span>Manage →</span>
+            <button onclick="event.preventDefault(); event.stopPropagation(); copyToClipboard('${app.app_id}')" class="text-[#3b82f6] hover:underline">COPY ID</button>
+        </div>
+    </a>`;
+}
+
+function renderAppsGrid() {
+    const grid = document.getElementById('apps-grid-full');
+    const search = (document.getElementById('app-search').value || '').toLowerCase();
+    const filtered = allApps.filter(a => a.name.toLowerCase().includes(search));
+    if (!filtered.length) {
+        grid.innerHTML = `<div class="border border-dashed border-white/10 p-8 text-center text-gray-600 mono text-xs col-span-3">NO APPS FOUND</div>`;
+        return;
+    }
+    grid.innerHTML = filtered.map(appCardHTML).join('');
+}
+
+async function fetchApps() {
+    try {
+        const res = await fetch(`${API_BASE}/apps/list`, { headers: getHeaders() });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allApps = data.apps;
+
+        // Update stats
+        document.getElementById('stat-apps').textContent = allApps.length;
+        document.getElementById('stat-users').textContent = '—';
+        document.getElementById('stat-licenses').textContent = '—';
+        document.getElementById('stat-banned').textContent = '—';
+
+        // Overview grid (first 4)
+        const og = document.getElementById('overview-apps-grid');
+        if (!allApps.length) {
+            og.innerHTML = `<div class="border border-dashed border-white/10 p-8 text-center text-gray-600 mono text-xs col-span-2">NO APPLICATIONS. DEPLOY ONE.</div>`;
+        } else {
+            og.innerHTML = allApps.slice(0, 4).map(appCardHTML).join('');
+        }
+    } catch(e) { logout(); }
+}
+
+async function createApplication(btn) {
+    const name = document.getElementById("app-name-input").value.trim();
+    if (!name) return showToast("ERR: Name required", 'err');
+    const og = btn.innerHTML; btn.innerHTML = "DEPLOYING..."; btn.disabled = true;
+    try {
+        const res = await fetch(`${API_BASE}/apps/create`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ name }) });
+        if (!res.ok) throw new Error();
+        showToast("Application deployed");
+        closeModal('modal-create');
+        addActivity('green', `App "${name}" created`);
+        await fetchApps();
+        renderAppsGrid();
+    } catch(e) { showToast("ERR: Deploy failed", 'err'); }
+    btn.innerHTML = og; btn.disabled = false;
+}
+
+function addActivity(color, text) {
+    const feed = document.getElementById('activity-feed');
+    const dot = color === 'green' ? 'dot-green' : color === 'red' ? 'dot-red' : 'dot-blue';
+    const item = `<div class="activity-item"><div class="${dot}"></div><div><div class="text-white text-xs">${escHtml(text)}</div><div class="text-gray-600 text-xs mono">${new Date().toLocaleTimeString()}</div></div></div>`;
+    feed.insertAdjacentHTML('afterbegin', item);
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text);
+    showToast("COPIED: " + text.substring(0, 12) + "...");
+}
+
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.getElementById('app-search')?.addEventListener('input', renderAppsGrid);
+window.onload = fetchApps;
+</script>
+</body>
+</html>

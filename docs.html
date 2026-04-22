@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation • PROJEX AUTH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #3b82f6; --border: rgba(255,255,255,0.08); }
+        * { box-sizing: border-box; }
+        body { background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        nav { border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px); }
+        
+        .sidebar { width: 260px; border-right: 1px solid var(--border); position: fixed; top: 57px; bottom: 0; overflow-y: auto; background: #050505; padding: 24px 0; }
+        .sidebar::-webkit-scrollbar { width: 2px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--blue); }
+        
+        .content { margin-left: 260px; padding: 48px 64px; max-width: 1100px; }
+        @media(max-width: 768px) { .sidebar { display: none; } .content { margin-left: 0; padding: 24px; } }
+        
+        .nav-section { padding: 4px 24px 4px; font-size: 10px; color: #444; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.15em; margin-top: 16px; }
+        .nav-link { display: block; padding: 8px 24px; font-size: 12px; color: #666; font-family: 'JetBrains Mono', monospace; text-decoration: none; transition: all 0.15s; border-left: 2px solid transparent; }
+        .nav-link:hover { color: #fff; }
+        .nav-link.active { color: var(--blue); border-left-color: var(--blue); background: rgba(59,130,246,0.05); }
+        
+        h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 12px; }
+        h2 { font-size: 1.5rem; font-weight: 700; margin: 48px 0 16px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); }
+        h3 { font-size: 1.1rem; font-weight: 600; margin: 32px 0 12px; }
+        p { color: #aaa; line-height: 1.8; margin-bottom: 16px; }
+        
+        .endpoint-badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; }
+        .badge-get { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .badge-post { background: rgba(34,197,94,0.2); color: #4ade80; }
+        .badge-delete { background: rgba(239,68,68,0.2); color: #f87171; }
+        
+        .endpoint-card { border: 1px solid var(--border); margin-bottom: 16px; overflow: hidden; }
+        .endpoint-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #050505; cursor: pointer; transition: background 0.2s; }
+        .endpoint-header:hover { background: rgba(255,255,255,0.02); }
+        .endpoint-path { font-family: 'JetBrains Mono', monospace; font-size: 13px; flex: 1; }
+        .endpoint-desc { font-size: 12px; color: #666; }
+        .endpoint-body { padding: 20px; background: #020202; border-top: 1px solid var(--border); display: none; }
+        .endpoint-body.open { display: block; }
+        
+        .code-block { background: #050505; border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; position: relative; margin: 16px 0; line-height: 1.7; }
+        .code-block .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.3); color: var(--blue); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 4px 10px; cursor: pointer; transition: all 0.2s; }
+        .code-block .copy-btn:hover { background: var(--blue); color: #000; }
+        
+        .param-table { width: 100%; margin: 16px 0; border-collapse: collapse; }
+        .param-table th { text-align: left; font-size: 10px; color: #555; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .param-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: top; }
+        .param-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); }
+        .param-type { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888; }
+        .param-req { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #22c55e; }
+        .param-opt { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #666; }
+        .param-desc { font-size: 12px; color: #aaa; }
+        
+        .resp-block { background: #020202; border: 1px solid rgba(34,197,94,0.2); border-left: 3px solid #22c55e; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; margin: 16px 0; line-height: 1.7; }
+        .err-block { background: #020202; border: 1px solid rgba(239,68,68,0.2); border-left: 3px solid #ef4444; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; margin: 8px 0; line-height: 1.7; }
+        
+        .lang-tabs { display: flex; gap: 8px; margin-bottom: 0; }
+        .lang-tab { padding: 6px 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; color: #666; background: transparent; }
+        .lang-tab.active { background: var(--blue); color: #000; border-color: var(--blue); font-weight: 700; }
+        .lang-tab:hover:not(.active) { border-color: rgba(255,255,255,0.3); color: #fff; }
+        
+        .badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: var(--blue); }
+
+        .callout { border: 1px solid rgba(59,130,246,0.2); background: rgba(59,130,246,0.05); border-left: 3px solid var(--blue); padding: 16px 20px; margin: 16px 0; font-size: 13px; color: #aaa; line-height: 1.7; }
+        .callout-warn { border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.05); border-left-color: #eab308; }
+        
+        /* Syntax highlighting */
+        .kw { color: #3b82f6; }
+        .str { color: #4ade80; }
+        .num { color: #c084fc; }
+        .fn { color: #fbbf24; }
+        .cm { color: #555; }
+        .key { color: #f87171; }
+        
+        #toast { position: fixed; bottom: 24px; right: 24px; background: var(--blue); color: #000; padding: 10px 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: bold; z-index: 9999; display: none; }
+
+        /* Scrollspy active */
+        .section-title { scroll-margin-top: 80px; }
+    </style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav class="px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-x-4">
+        <a href="/" class="flex items-center gap-x-2">
+            <div class="bg-[#3b82f6] text-black font-bold px-2 py-1 text-xs mono">PA</div>
+            <span class="font-bold tracking-wider text-sm">PROJEX<span class="text-[#3b82f6]">AUTH</span></span>
+        </a>
+        <span class="text-gray-600">/</span>
+        <span class="mono text-sm text-gray-400">API Documentation</span>
+    </div>
+    <div class="flex items-center gap-x-3 mono text-xs">
+        <span class="badge">v1.0</span>
+        <a href="/dashboard" class="border border-white/10 px-4 py-2 text-gray-400 hover:text-white transition-colors">Dashboard →</a>
+    </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="nav-section">GETTING STARTED</div>
+    <a href="#introduction" class="nav-link active">Introduction</a>
+    <a href="#authentication" class="nav-link">Authentication</a>
+    <a href="#base-url" class="nav-link">Base URL</a>
+    <a href="#errors" class="nav-link">Error Handling</a>
+    
+    <div class="nav-section">CLIENT API</div>
+    <a href="#verify-license" class="nav-link">Verify License</a>
+    <a href="#verify-user" class="nav-link">Verify User</a>
+    
+    <div class="nav-section">ADMIN API</div>
+    <a href="#admin-auth" class="nav-link">Admin Auth</a>
+    <a href="#apps" class="nav-link">Applications</a>
+    <a href="#users" class="nav-link">Users</a>
+    <a href="#licenses" class="nav-link">Licenses</a>
+    
+    <div class="nav-section">EXAMPLES</div>
+    <a href="#example-python" class="nav-link">Python</a>
+    <a href="#example-csharp" class="nav-link">C# / .NET</a>
+    <a href="#example-js" class="nav-link">JavaScript</a>
+    <a href="#example-curl" class="nav-link">cURL</a>
+    
+    <div class="nav-section">CONCEPTS</div>
+    <a href="#hwid" class="nav-link">HWID Locking</a>
+    <a href="#expiry" class="nav-link">License Expiry</a>
+</aside>
+
+<!-- CONTENT -->
+<div class="content">
+
+    <!-- INTRODUCTION -->
+    <section id="introduction" class="section-title">
+        <div class="badge mb-4">REST API • JSON • JWT</div>
+        <h1>PROJEX AUTH<br><span class="text-[#3b82f6]">API Reference</span></h1>
+        <p>The PROJEX AUTH API gives you full control over your software authentication infrastructure. Verify licenses, manage users, lock hardware IDs, and handle billing — all via a clean REST interface.</p>
+        <div class="callout">
+            <strong class="text-white">Base URL:</strong> <code class="text-[#3b82f6]">https://projexauth.site/v1</code><br>
+            All requests and responses use <strong class="text-white">JSON</strong>. Authentication uses <strong class="text-white">JWT Bearer tokens</strong> for admin endpoints. Client (verification) endpoints are public.
+        </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="authentication" class="section-title">
+        <h2>Authentication</h2>
+        <p>Admin endpoints require a JWT token obtained by logging in via <code class="text-[#3b82f6]">/auth/login</code>. Pass it as a Bearer token in the Authorization header.</p>
+        <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># All protected endpoints require this header:</span>
+Authorization: Bearer &lt;your_jwt_token&gt;
+Content-Type: application/json</div>
+
+        <p><strong class="text-white">Client endpoints</strong> (<code class="mono text-sm">/client/verify-license</code> and <code class="mono text-sm">/client/verify-user</code>) are public — they require only your App ID, not your admin token. Never expose your admin JWT in client-side or distributed code.</p>
+    </section>
+
+    <!-- BASE URL -->
+    <section id="base-url" class="section-title">
+        <h2>Base URL &amp; Versioning</h2>
+        <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>https://projexauth.site/v1</div>
+        <p>All endpoints are prefixed with <code class="mono text-sm text-[#3b82f6]">/v1</code>. Future major versions will use <code class="mono text-sm">/v2</code>, etc. The current v1 API is stable.</p>
+    </section>
+
+    <!-- ERRORS -->
+    <section id="errors" class="section-title">
+        <h2>Error Handling</h2>
+        <p>The API uses standard HTTP status codes. Errors return a JSON body with a <code class="mono text-sm">detail</code> field describing the issue.</p>
+        <table class="param-table">
+            <thead><tr><th>CODE</th><th>MEANING</th></tr></thead>
+            <tbody>
+                <tr><td><code class="param-name">200</code></td><td class="param-desc">Success</td></tr>
+                <tr><td><code class="param-name">400</code></td><td class="param-desc">Bad request — missing fields, duplicate data, or invalid input</td></tr>
+                <tr><td><code class="param-name">401</code></td><td class="param-desc">Unauthorized — invalid or expired JWT token</td></tr>
+                <tr><td><code class="param-name">403</code></td><td class="param-desc">Forbidden — banned, expired, or HWID mismatch</td></tr>
+                <tr><td><code class="param-name">404</code></td><td class="param-desc">Not found — invalid license key or username</td></tr>
+                <tr><td><code class="param-name">500</code></td><td class="param-desc">Internal server error</td></tr>
+            </tbody>
+        </table>
+        <div class="err-block"><span class="cm">// Error response body</span>
+{
+  <span class="key">"detail"</span>: <span class="str">"Invalid or expired OTP"</span>
+}</div>
+    </section>
+
+    <!-- ===== CLIENT API ===== -->
+    <h2 id="verify-license" class="section-title" style="border-top:1px solid rgba(255,255,255,0.05); margin-top:64px;">
+        <span class="text-[#3b82f6]">Client API</span> — Verify License
+    </h2>
+    <p>Use this endpoint in your distributed application to verify a license key. This is the main "gate" that runs when your software launches.</p>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/client/verify-license</span>
+            <span class="endpoint-desc">Verify a license key with HWID binding</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▼</span>
+        </div>
+        <div class="endpoint-body open">
+            <h3>Request Body</h3>
+            <table class="param-table">
+                <thead><tr><th>FIELD</th><th>TYPE</th><th>REQUIRED</th><th>DESCRIPTION</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="param-name">app_id</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Your application's ID (e.g. <code class="mono text-xs">APP_XXXXXXXX</code>)</td></tr>
+                    <tr><td><code class="param-name">key</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">The license key entered by the user</td></tr>
+                    <tr><td><code class="param-name">hwid</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Hardware ID of the client machine. On first use, the key is permanently bound to this HWID.</td></tr>
+                </tbody>
+            </table>
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{
+  <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>,
+  <span class="key">"key"</span>: <span class="str">"aB3xY7mN2qLpRtZk9wCv1Fg4"</span>,
+  <span class="key">"hwid"</span>: <span class="str">"281474976710656"</span>
+}</div>
+            <h3>Success Response <code class="text-green-400 mono text-xs">200</code></h3>
+            <div class="resp-block">{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"License verified securely"</span>,
+  <span class="key">"days_left"</span>: <span class="num">29</span>
+}</div>
+            <h3>Error Responses</h3>
+            <div class="err-block"><span class="cm">// 403 — Banned</span>
+{ <span class="key">"detail"</span>: <span class="str">"This license has been banned"</span> }
+
+<span class="cm">// 403 — Expired</span>
+{ <span class="key">"detail"</span>: <span class="str">"This license has expired"</span> }
+
+<span class="cm">// 403 — HWID Mismatch</span>
+{ <span class="key">"detail"</span>: <span class="str">"HWID Mismatch. This key is locked to another computer."</span> }
+
+<span class="cm">// 404 — Invalid</span>
+{ <span class="key">"detail"</span>: <span class="str">"Invalid License Key"</span> }</div>
+        </div>
+    </div>
+
+    <!-- VERIFY USER -->
+    <h2 id="verify-user" class="section-title">Verify User</h2>
+    <p>For apps using the username/password model instead of license keys. Validates credentials and handles HWID binding the same way.</p>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/client/verify-user</span>
+            <span class="endpoint-desc">Authenticate a user with HWID binding</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▼</span>
+        </div>
+        <div class="endpoint-body open">
+            <table class="param-table">
+                <thead><tr><th>FIELD</th><th>TYPE</th><th>REQUIRED</th><th>DESCRIPTION</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="param-name">app_id</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Your App ID</td></tr>
+                    <tr><td><code class="param-name">username</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Username</td></tr>
+                    <tr><td><code class="param-name">password</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Plaintext password (hashed server-side with pbkdf2)</td></tr>
+                    <tr><td><code class="param-name">hwid</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Client hardware fingerprint</td></tr>
+                </tbody>
+            </table>
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{
+  <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>,
+  <span class="key">"username"</span>: <span class="str">"john_doe"</span>,
+  <span class="key">"password"</span>: <span class="str">"MyP@ssword"</span>,
+  <span class="key">"hwid"</span>: <span class="str">"281474976710656"</span>
+}</div>
+            <div class="resp-block">{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"User verified securely"</span>,
+  <span class="key">"days_left"</span>: <span class="num">14</span>
+}</div>
+        </div>
+    </div>
+
+    <!-- ADMIN AUTH -->
+    <h2 id="admin-auth" class="section-title" style="margin-top:64px;"><span class="text-[#3b82f6]">Admin API</span> — Auth</h2>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/auth/register</span>
+            <span class="endpoint-desc">Register a new admin account (sends OTP)</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <table class="param-table">
+                <thead><tr><th>FIELD</th><th>TYPE</th><th>REQUIRED</th><th>DESCRIPTION</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="param-name">email</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Admin email address</td></tr>
+                    <tr><td><code class="param-name">password</code></td><td><code class="param-type">string</code></td><td><span class="param-req">required</span></td><td class="param-desc">Password (hashed via pbkdf2)</td></tr>
+                </tbody>
+            </table>
+            <div class="resp-block">{ <span class="key">"status"</span>: <span class="str">"success"</span>, <span class="key">"message"</span>: <span class="str">"OTP sent"</span>, <span class="key">"email_sent"</span>: <span class="kw">true</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/auth/verify-otp</span>
+            <span class="endpoint-desc">Verify OTP to activate account</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <table class="param-table">
+                <thead><tr><th>FIELD</th><th>TYPE</th><th>DESCRIPTION</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="param-name">email</code></td><td><code class="param-type">string</code></td><td class="param-desc">Registered email</td></tr>
+                    <tr><td><code class="param-name">otp</code></td><td><code class="param-type">string</code></td><td class="param-desc">6-digit OTP received via email (valid 5 mins)</td></tr>
+                </tbody>
+            </table>
+            <div class="resp-block">{ <span class="key">"status"</span>: <span class="str">"verified"</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/auth/login</span>
+            <span class="endpoint-desc">Login and receive a JWT token</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"email"</span>: <span class="str">"admin@example.com"</span>, <span class="key">"password"</span>: <span class="str">"MyPassword"</span> }</div>
+            <div class="resp-block">{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIsInR5..."</span>,
+  <span class="key">"email"</span>: <span class="str">"admin@example.com"</span>
+}</div>
+            <p>The token is valid for <strong class="text-white">24 hours</strong>. Store it in <code class="mono text-sm">localStorage</code> and pass it as <code class="mono text-sm">Authorization: Bearer &lt;token&gt;</code>.</p>
+        </div>
+    </div>
+
+    <!-- APPS -->
+    <h2 id="apps" class="section-title">Applications</h2>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-get">GET</span>
+            <span class="endpoint-path">/apps/list</span>
+            <span class="endpoint-desc">List all your applications 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <p>Requires JWT. Returns all apps owned by the authenticated admin.</p>
+            <div class="resp-block">{
+  <span class="key">"apps"</span>: [
+    {
+      <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>,
+      <span class="key">"name"</span>: <span class="str">"My Software v2"</span>,
+      <span class="key">"owner_email"</span>: <span class="str">"admin@example.com"</span>
+    }
+  ]
+}</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/apps/create</span>
+            <span class="endpoint-desc">Create a new application 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"name"</span>: <span class="str">"My Software v2"</span> }</div>
+            <div class="resp-block">{
+  <span class="key">"app"</span>: {
+    <span class="key">"app_id"</span>: <span class="str">"APP_K7X2M9PQ"</span>,
+    <span class="key">"name"</span>: <span class="str">"My Software v2"</span>,
+    <span class="key">"owner_email"</span>: <span class="str">"admin@example.com"</span>
+  }
+}</div>
+        </div>
+    </div>
+
+    <!-- USERS -->
+    <h2 id="users" class="section-title">Users</h2>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-get">GET</span>
+            <span class="endpoint-path">/users/list/{app_id}</span>
+            <span class="endpoint-desc">List all users for an app 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="resp-block">{
+  <span class="key">"users"</span>: [
+    {
+      <span class="key">"username"</span>: <span class="str">"john_doe"</span>,
+      <span class="key">"expiry"</span>: <span class="num">1782345600.0</span>,
+      <span class="key">"hwid_locked"</span>: <span class="str">"281474976710656"</span>,
+      <span class="key">"banned"</span>: <span class="num">0</span>,
+      <span class="key">"last_ip"</span>: <span class="str">"203.0.113.1"</span>
+    }
+  ]
+}</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/users/create</span>
+            <span class="endpoint-desc">Create a new user 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <table class="param-table">
+                <thead><tr><th>FIELD</th><th>TYPE</th><th>DESCRIPTION</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="param-name">app_id</code></td><td><code class="param-type">string</code></td><td class="param-desc">Target application ID</td></tr>
+                    <tr><td><code class="param-name">username</code></td><td><code class="param-type">string</code></td><td class="param-desc">Unique username within the app</td></tr>
+                    <tr><td><code class="param-name">password</code></td><td><code class="param-type">string</code></td><td class="param-desc">Plaintext password (stored hashed)</td></tr>
+                    <tr><td><code class="param-name">days</code></td><td><code class="param-type">integer</code></td><td class="param-desc">Subscription duration in days</td></tr>
+                    <tr><td><code class="param-name">hwid_locked</code></td><td><code class="param-type">boolean</code></td><td class="param-desc">Pre-lock HWID or bind on first login</td></tr>
+                </tbody>
+            </table>
+            <div class="resp-block">{ <span class="key">"status"</span>: <span class="str">"success"</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/users/ban</span>
+            <span class="endpoint-desc">Ban or unban a user 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"username"</span>: <span class="str">"john_doe"</span>, <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>, <span class="key">"ban"</span>: <span class="kw">true</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/users/extend</span>
+            <span class="endpoint-desc">Extend a user's subscription 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"username"</span>: <span class="str">"john_doe"</span>, <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>, <span class="key">"days"</span>: <span class="num">30</span> }</div>
+        </div>
+    </div>
+
+    <!-- LICENSES -->
+    <h2 id="licenses" class="section-title">Licenses</h2>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-get">GET</span>
+            <span class="endpoint-path">/licenses/list/{app_id}</span>
+            <span class="endpoint-desc">List all license keys for an app 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="resp-block">{
+  <span class="key">"licenses"</span>: [
+    {
+      <span class="key">"key"</span>: <span class="str">"aB3xY7mN2qLpRtZk9wCv1Fg4"</span>,
+      <span class="key">"expiry"</span>: <span class="num">1782345600.0</span>,
+      <span class="key">"hwid_locked"</span>: <span class="kw">null</span>,
+      <span class="key">"banned"</span>: <span class="num">0</span>,
+      <span class="key">"last_ip"</span>: <span class="kw">null</span>
+    }
+  ]
+}</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/licenses/create</span>
+            <span class="endpoint-desc">Generate a new license key 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>, <span class="key">"days"</span>: <span class="num">30</span> }</div>
+            <div class="resp-block">{ <span class="key">"status"</span>: <span class="str">"success"</span>, <span class="key">"key"</span>: <span class="str">"aB3xY7mN2qLpRtZk9wCv1Fg4"</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/licenses/ban</span>
+            <span class="endpoint-desc">Ban or unban a license key 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"key"</span>: <span class="str">"aB3xY7mN2qLpRtZk9wCv1Fg4"</span>, <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>, <span class="key">"ban"</span>: <span class="kw">true</span> }</div>
+        </div>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+            <span class="endpoint-badge badge-post">POST</span>
+            <span class="endpoint-path">/licenses/extend</span>
+            <span class="endpoint-desc">Add days to a license key 🔒</span>
+            <span class="text-gray-600 text-xs mono ml-auto">▶</span>
+        </div>
+        <div class="endpoint-body">
+            <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button>{ <span class="key">"key"</span>: <span class="str">"aB3xY7mN2qLpRtZk9wCv1Fg4"</span>, <span class="key">"app_id"</span>: <span class="str">"APP_XXXXXXXX"</span>, <span class="key">"days"</span>: <span class="num">90</span> }</div>
+        </div>
+    </div>
+
+    <!-- ===== EXAMPLES ===== -->
+    <h2 id="example-python" class="section-title" style="margin-top:64px;">
+        <span class="text-[#3b82f6]">Examples</span> — Python
+    </h2>
+
+    <h3>Complete License Verification</h3>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># projex_auth.py — Full integration example</span>
+<span class="kw">import</span> requests
+<span class="kw">import</span> uuid
+<span class="kw">import</span> sys
+
+APP_ID = <span class="str">"APP_XXXXXXXX"</span>  <span class="cm"># Replace with your App ID</span>
+BASE_URL = <span class="str">"https://projexauth.site/v1"</span>
+
+<span class="kw">def</span> <span class="fn">get_hwid</span>():
+    <span class="cm">"""Returns a unique hardware fingerprint."""</span>
+    <span class="kw">return</span> str(uuid.<span class="fn">getnode</span>())
+
+<span class="kw">def</span> <span class="fn">verify_license</span>(key: str) -> dict:
+    <span class="kw">try</span>:
+        resp = requests.<span class="fn">post</span>(
+            f<span class="str">"{BASE_URL}/client/verify-license"</span>,
+            json={<span class="str">"app_id"</span>: APP_ID, <span class="str">"key"</span>: key, <span class="str">"hwid"</span>: <span class="fn">get_hwid</span>()},
+            timeout=<span class="num">10</span>
+        )
+        <span class="kw">return</span> {<span class="str">"ok"</span>: resp.status_code == <span class="num">200</span>, <span class="str">"data"</span>: resp.<span class="fn">json</span>()}
+    <span class="kw">except</span> requests.exceptions.RequestException:
+        <span class="kw">return</span> {<span class="str">"ok"</span>: <span class="kw">False</span>, <span class="str">"data"</span>: {<span class="str">"detail"</span>: <span class="str">"Connection error"</span>}}
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    key = <span class="fn">input</span>(<span class="str">"Enter license key: "</span>)
+    result = <span class="fn">verify_license</span>(key)
+    
+    <span class="kw">if</span> result[<span class="str">"ok"</span>]:
+        days = result[<span class="str">"data"</span>][<span class="str">"days_left"</span>]
+        <span class="fn">print</span>(f<span class="str">"✓ Verified! {days} days remaining."</span>)
+        <span class="cm"># --- Launch your software here ---</span>
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(f<span class="str">"✗ {result['data'].get('detail', 'Unknown error')}"</span>)
+        sys.<span class="fn">exit</span>(<span class="num">1</span>)</div>
+
+    <h3>Admin: Generate License Keys in Bulk</h3>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># bulk_keygen.py — Generate 100 keys for resellers</span>
+<span class="kw">import</span> requests
+
+TOKEN = <span class="str">"your_admin_jwt_token"</span>
+APP_ID = <span class="str">"APP_XXXXXXXX"</span>
+BASE_URL = <span class="str">"https://projexauth.site/v1"</span>
+
+headers = {<span class="str">"Authorization"</span>: f<span class="str">"Bearer {TOKEN}"</span>, <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>}
+keys = []
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">100</span>):
+    resp = requests.<span class="fn">post</span>(f<span class="str">"{BASE_URL}/licenses/create"</span>,
+                        json={<span class="str">"app_id"</span>: APP_ID, <span class="str">"days"</span>: <span class="num">30</span>},
+                        headers=headers)
+    <span class="kw">if</span> resp.status_code == <span class="num">200</span>:
+        keys.<span class="fn">append</span>(resp.<span class="fn">json</span>()[<span class="str">"key"</span>])
+        <span class="fn">print</span>(f<span class="str">"[{i+1}/100] {keys[-1]}"</span>)
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"keys.txt"</span>, <span class="str">"w"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(<span class="str">"\n"</span>.<span class="fn">join</span>(keys))
+<span class="fn">print</span>(f<span class="str">"✓ Saved {len(keys)} keys to keys.txt"</span>)</div>
+
+    <!-- C# -->
+    <h2 id="example-csharp" class="section-title">Examples — C# / .NET</h2>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm">// ProjexAuth.cs — License verification</span>
+<span class="kw">using</span> System;
+<span class="kw">using</span> System.Net.Http;
+<span class="kw">using</span> System.Net.NetworkInformation;
+<span class="kw">using</span> System.Text;
+<span class="kw">using</span> System.Text.Json;
+<span class="kw">using</span> System.Threading.Tasks;
+
+<span class="kw">public class</span> <span class="fn">ProjexAuth</span>
+{
+    <span class="kw">private static readonly</span> HttpClient _http = <span class="kw">new</span> <span class="fn">HttpClient</span>();
+    <span class="kw">private const string</span> BASE_URL = <span class="str">"https://projexauth.site/v1"</span>;
+
+    <span class="kw">public static string</span> <span class="fn">GetHWID</span>()
+    {
+        <span class="kw">var</span> nics = NetworkInterface.<span class="fn">GetAllNetworkInterfaces</span>();
+        <span class="kw">foreach</span> (<span class="kw">var</span> nic <span class="kw">in</span> nics)
+            <span class="kw">if</span> (nic.OperationalStatus == OperationalStatus.Up)
+                <span class="kw">return</span> nic.GetPhysicalAddress().<span class="fn">ToString</span>();
+        <span class="kw">return</span> <span class="str">"UNKNOWN"</span>;
+    }
+
+    <span class="kw">public static async</span> Task&lt;<span class="kw">bool</span>&gt; <span class="fn">VerifyLicense</span>(<span class="kw">string</span> appId, <span class="kw">string</span> key)
+    {
+        <span class="kw">var</span> payload = JsonSerializer.<span class="fn">Serialize</span>(<span class="kw">new</span> {
+            app_id = appId, key, hwid = <span class="fn">GetHWID</span>()
+        });
+        <span class="kw">var</span> content = <span class="kw">new</span> <span class="fn">StringContent</span>(payload, Encoding.UTF8, <span class="str">"application/json"</span>);
+        <span class="kw">var</span> resp = <span class="kw">await</span> _http.<span class="fn">PostAsync</span>($<span class="str">"{BASE_URL}/client/verify-license"</span>, content);
+        <span class="kw">return</span> resp.IsSuccessStatusCode;
+    }
+}
+
+<span class="cm">// Usage in Program.cs:</span>
+<span class="kw">var</span> valid = <span class="kw">await</span> ProjexAuth.<span class="fn">VerifyLicense</span>(<span class="str">"APP_XXXXXXXX"</span>, licenseKey);
+<span class="kw">if</span> (!valid) { Console.<span class="fn">WriteLine</span>(<span class="str">"Invalid license."</span>); Environment.<span class="fn">Exit</span>(<span class="num">1</span>); }</div>
+
+    <!-- JS -->
+    <h2 id="example-js" class="section-title">Examples — JavaScript / Node</h2>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm">// projex-auth.js</span>
+<span class="kw">const</span> { machineId } = <span class="fn">require</span>(<span class="str">'node-machine-id'</span>);
+
+<span class="kw">const</span> APP_ID = <span class="str">"APP_XXXXXXXX"</span>;
+<span class="kw">const</span> BASE_URL = <span class="str">"https://projexauth.site/v1"</span>;
+
+<span class="kw">async function</span> <span class="fn">verifyLicense</span>(key) {
+  <span class="kw">const</span> hwid = <span class="kw">await</span> <span class="fn">machineId</span>();
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(`${BASE_URL}/client/verify-license`, {
+    method: <span class="str">"POST"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: JSON.<span class="fn">stringify</span>({ app_id: APP_ID, key, hwid })
+  });
+
+  <span class="kw">if</span> (!res.ok) {
+    <span class="kw">const</span> err = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">throw new</span> <span class="fn">Error</span>(err.detail || <span class="str">"Verification failed"</span>);
+  }
+
+  <span class="kw">return await</span> res.<span class="fn">json</span>(); <span class="cm">// { status, days_left }</span>
+}
+
+<span class="cm">// Usage:</span>
+<span class="fn">verifyLicense</span>(licenseKey)
+  .<span class="fn">then</span>(data => <span class="fn">launchApp</span>(data.days_left))
+  .<span class="fn">catch</span>(e => { console.<span class="fn">error</span>(e.message); process.<span class="fn">exit</span>(<span class="num">1</span>); });</div>
+
+    <!-- CURL -->
+    <h2 id="example-curl" class="section-title">Examples — cURL</h2>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># Verify a license key</span>
+curl -X POST https://projexauth.site/v1/client/verify-license \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"app_id":"APP_XXXXXXXX","key":"YOUR_KEY","hwid":"YOUR_HWID"}'</span>
+
+<span class="cm"># Admin login</span>
+curl -X POST https://projexauth.site/v1/auth/login \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"email":"admin@example.com","password":"MyPassword"}'</span>
+
+<span class="cm"># Generate a license (requires admin token)</span>
+curl -X POST https://projexauth.site/v1/licenses/create \
+  -H <span class="str">"Authorization: Bearer YOUR_JWT_TOKEN"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"app_id":"APP_XXXXXXXX","days":30}'</span>
+
+<span class="cm"># Ban a user</span>
+curl -X POST https://projexauth.site/v1/users/ban \
+  -H <span class="str">"Authorization: Bearer YOUR_JWT_TOKEN"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"username":"john_doe","app_id":"APP_XXXXXXXX","ban":true}'</span></div>
+
+    <!-- HWID CONCEPT -->
+    <h2 id="hwid" class="section-title" style="margin-top:64px;"><span class="text-[#3b82f6]">Concepts</span> — HWID Locking</h2>
+    <p>HWID (Hardware ID) locking binds a license key or user account to a specific machine on first use. After binding, any verification attempt from a different machine returns a <code class="mono text-sm">403 HWID Mismatch</code> error.</p>
+    <div class="callout callout-warn">
+        <strong class="text-yellow-400">⚠️ HWID Binding is permanent.</strong> Once a key binds to a hardware ID, only an admin can reset it from the dashboard. Users cannot reset it themselves.
+    </div>
+    <h3>How to generate a HWID</h3>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># Python — MAC address based (cross-platform)</span>
+<span class="kw">import</span> uuid
+hwid = str(uuid.<span class="fn">getnode</span>())
+
+<span class="cm"># C# — NetworkInterface MAC</span>
+<span class="kw">using</span> System.Net.NetworkInformation;
+<span class="kw">var</span> hwid = NetworkInterface.<span class="fn">GetAllNetworkInterfaces</span>()[<span class="num">0</span>].GetPhysicalAddress().<span class="fn">ToString</span>();
+
+<span class="cm"># Windows — registry MachineGuid (most stable)</span>
+<span class="kw">import</span> winreg
+key = winreg.<span class="fn">OpenKey</span>(winreg.HKEY_LOCAL_MACHINE, r<span class="str">"SOFTWARE\Microsoft\Cryptography"</span>)
+hwid, _ = winreg.<span class="fn">QueryValueEx</span>(key, <span class="str">"MachineGuid"</span>)</div>
+
+    <h2 id="expiry" class="section-title">License Expiry</h2>
+    <p>Expiry times are stored as Unix timestamps (seconds since epoch). When a license is created with <code class="mono text-sm">days: 30</code>, the expiry is set to <code class="mono text-sm">time.time() + (30 * 86400)</code>.</p>
+    <p>The API's <code class="mono text-sm">days_left</code> response field tells your application how many days remain. You can use this to show a subscription countdown in your UI.</p>
+    <div class="code-block">
+<button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># Display days remaining after verification</span>
+result = <span class="fn">verify_license</span>(key)
+<span class="kw">if</span> result[<span class="str">"ok"</span>]:
+    days = result[<span class="str">"data"</span>][<span class="str">"days_left"</span>]
+    <span class="kw">if</span> days <= <span class="num">7</span>:
+        <span class="fn">show_warning</span>(f<span class="str">"⚠️ Your license expires in {days} days!"</span>)
+    <span class="fn">launch_application</span>()</div>
+
+    <div style="height: 80px;"></div>
+</div>
+
+<script>
+function toggleEndpoint(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.text-gray-600');
+    const isOpen = body.classList.toggle('open');
+    arrow.textContent = isOpen ? '▼' : '▶';
+}
+
+function copyCode(btn) {
+    const block = btn.parentElement;
+    const text = block.innerText.replace('COPY\n','').trim();
+    navigator.clipboard.writeText(text);
+    btn.textContent = 'COPIED!';
+    setTimeout(() => btn.textContent = 'COPY', 2000);
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2000);
+}
+
+// Scrollspy
+const sections = document.querySelectorAll('.section-title');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if(window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#'+current);
+    });
+});
+</script>
+</body>
+</html>

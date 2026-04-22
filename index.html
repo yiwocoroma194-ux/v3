@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJEX AUTH • Enterprise Authentication Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #3b82f6; --blue-dim: rgba(59,130,246,0.15); --border: rgba(255,255,255,0.08); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Grid background */
+        .grid-bg {
+            background-image: linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Glow effects */
+        .blue-glow { box-shadow: 0 0 40px rgba(59,130,246,0.3), 0 0 80px rgba(59,130,246,0.1); }
+        .text-glow { text-shadow: 0 0 30px rgba(59,130,246,0.5); }
+        
+        /* Gradient text */
+        .grad-text { background: linear-gradient(135deg, #fff 0%, #3b82f6 60%, #60a5fa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        
+        /* Nav */
+        nav { border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); background: rgba(0,0,0,0.8); position: sticky; top: 0; z-index: 100; }
+        
+        /* Buttons */
+        .btn-primary { background: var(--blue); color: #000; font-weight: 700; transition: all 0.2s; }
+        .btn-primary:hover { background: #60a5fa; transform: translateY(-1px); box-shadow: 0 8px 25px rgba(59,130,246,0.4); }
+        .btn-ghost { border: 1px solid var(--border); color: #aaa; transition: all 0.2s; }
+        .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: #fff; background: rgba(255,255,255,0.05); }
+        
+        /* Feature cards */
+        .feat-card { border: 1px solid var(--border); background: rgba(255,255,255,0.02); transition: all 0.3s; }
+        .feat-card:hover { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.05); transform: translateY(-3px); }
+        
+        /* Code block */
+        .code-block { background: #050505; border: 1px solid var(--border); border-left: 3px solid var(--blue); }
+        
+        /* Stat items */
+        .stat-item { border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+        
+        /* Badge */
+        .badge { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: var(--blue); }
+
+        /* Animated border */
+        @keyframes borderPulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+        .animated-border { animation: borderPulse 3s ease-in-out infinite; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--blue); }
+
+        /* Hero gradient */
+        .hero-gradient { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59,130,246,0.15) 0%, transparent 60%); }
+        
+        /* Lang tabs */
+        .lang-tab { border: 1px solid var(--border); transition: all 0.2s; cursor: pointer; }
+        .lang-tab.active { background: var(--blue); color: #000; border-color: var(--blue); }
+        .lang-tab:not(.active):hover { border-color: rgba(255,255,255,0.3); }
+
+        /* Pricing cards */
+        .pricing-card { border: 1px solid var(--border); background: rgba(255,255,255,0.02); transition: all 0.3s; }
+        .pricing-card.featured { border-color: var(--blue); background: rgba(59,130,246,0.05); box-shadow: 0 0 40px rgba(59,130,246,0.15); }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-x-3">
+            <div class="bg-[#3b82f6] text-black font-bold px-2 py-1 text-sm mono">PA</div>
+            <span class="font-bold tracking-wider text-lg">PROJEX<span class="text-[#3b82f6]">AUTH</span></span>
+        </div>
+        <div class="hidden md:flex items-center gap-x-1 mono text-sm text-gray-400">
+            <a href="#features" class="px-4 py-2 hover:text-white transition-colors">Features</a>
+            <a href="#api" class="px-4 py-2 hover:text-white transition-colors">API</a>
+            <a href="/docs" class="px-4 py-2 hover:text-white transition-colors">Docs</a>
+            <a href="#pricing" class="px-4 py-2 hover:text-white transition-colors">Pricing</a>
+        </div>
+        <div class="flex items-center gap-x-2 mono text-sm">
+            <a href="/auth" class="btn-ghost px-4 py-2">Login</a>
+            <a href="/auth" class="btn-primary px-5 py-2">Get Started →</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-gradient grid-bg min-h-screen flex flex-col items-center justify-center px-6 text-center pt-20 pb-32">
+    <div class="badge mono text-xs px-4 py-2 mb-8 inline-flex items-center gap-x-2">
+        <span class="w-1.5 h-1.5 bg-[#3b82f6] rounded-full animated-border"></span>
+        ENTERPRISE AUTHENTICATION INFRASTRUCTURE
+    </div>
+    
+    <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-none">
+        <span class="grad-text">Secure Your</span><br>
+        <span class="grad-text">Software.</span>
+    </h1>
+    
+    <p class="text-gray-400 text-lg md:text-xl max-w-2xl mb-10 leading-relaxed">
+        Enterprise-grade license management & user authentication.<br>
+        HWID locking, real-time dashboards, and a dead-simple API.
+    </p>
+    
+    <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
+        <a href="/auth" class="btn-primary px-8 py-4 mono text-sm font-bold tracking-wider blue-glow">START FREE →</a>
+        <a href="/docs" class="btn-ghost px-8 py-4 mono text-sm">VIEW DOCUMENTATION</a>
+    </div>
+
+    <!-- Hero code snippet -->
+    <div class="code-block max-w-xl w-full text-left p-6 mono text-sm">
+        <div class="text-gray-500 text-xs mb-3 tracking-widest">QUICK_START.py</div>
+        <pre class="text-gray-300 leading-relaxed"><span class="text-[#3b82f6]">import</span> projexauth
+
+client = projexauth.<span class="text-yellow-400">Client</span>(
+    app_id=<span class="text-green-400">"APP_XXXXXXXX"</span>
+)
+
+result = client.<span class="text-yellow-400">verify_license</span>(
+    key=user_input,
+    hwid=get_hwid()
+)
+
+<span class="text-[#3b82f6]">if</span> result.success:
+    <span class="text-green-400">launch_application()</span>  <span class="text-gray-600"># ✓ Verified</span></pre>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="grid grid-cols-3 gap-6 max-w-2xl w-full mt-12">
+        <div class="stat-item px-6 py-4 text-center">
+            <div class="text-2xl font-bold text-[#3b82f6] mono">99.9%</div>
+            <div class="text-xs text-gray-500 mono tracking-widest mt-1">UPTIME SLA</div>
+        </div>
+        <div class="stat-item px-6 py-4 text-center">
+            <div class="text-2xl font-bold text-[#3b82f6] mono">&lt;50ms</div>
+            <div class="text-xs text-gray-500 mono tracking-widest mt-1">AVG RESPONSE</div>
+        </div>
+        <div class="stat-item px-6 py-4 text-center">
+            <div class="text-2xl font-bold text-[#3b82f6] mono">∞</div>
+            <div class="text-xs text-gray-500 mono tracking-widest mt-1">APPLICATIONS</div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-24 px-6 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <div class="badge mono text-xs px-4 py-2 inline-flex mb-4">PLATFORM FEATURES</div>
+            <h2 class="text-4xl font-bold">Everything you need to protect your software</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">🔐</div>
+                <h3 class="font-bold text-lg mb-3">HWID Locking</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Bind licenses to specific hardware fingerprints. Prevent sharing and unauthorized redistribution automatically on first use.</p>
+            </div>
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">🗝️</div>
+                <h3 class="font-bold text-lg mb-3">License Keys</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Generate time-based license keys in bulk. Reseller-ready with configurable expiry durations and instant revocation.</p>
+            </div>
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">👥</div>
+                <h3 class="font-bold text-lg mb-3">User Auth</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Full username/password authentication with subscription management, ban controls, and session tracking per application.</p>
+            </div>
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">📊</div>
+                <h3 class="font-bold text-lg mb-3">Live Dashboard</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Real-time statistics for users, licenses, and authentication events. Search, filter, export — full visibility into your userbase.</p>
+            </div>
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">⚡</div>
+                <h3 class="font-bold text-lg mb-3">REST API</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Clean REST endpoints with JWT auth. Client libraries for Python, C#, and more. Dead simple integration in under 10 lines.</p>
+            </div>
+            <div class="feat-card p-8">
+                <div class="text-3xl mb-4">📧</div>
+                <h3 class="font-bold text-lg mb-3">Email OTP</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Real email-based OTP verification on registration. No SMS fees, no 3rd party auth dependencies. Runs on your own SMTP.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- API SHOWCASE -->
+<section id="api" class="py-24 px-6 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div>
+                <div class="badge mono text-xs px-4 py-2 inline-flex mb-6">DEVELOPER API</div>
+                <h2 class="text-4xl font-bold mb-6">Integrate in minutes, not days</h2>
+                <p class="text-gray-400 leading-relaxed mb-8">A clean, consistent REST API with predictable responses. Verify licenses, manage users, and handle HWID binding — all from your application in a few lines of code.</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-x-3 text-sm">
+                        <div class="w-2 h-2 bg-[#3b82f6]"></div>
+                        <span class="text-gray-300">License + User verification endpoints</span>
+                    </div>
+                    <div class="flex items-center gap-x-3 text-sm">
+                        <div class="w-2 h-2 bg-[#3b82f6]"></div>
+                        <span class="text-gray-300">Automatic HWID binding on first login</span>
+                    </div>
+                    <div class="flex items-center gap-x-3 text-sm">
+                        <div class="w-2 h-2 bg-[#3b82f6]"></div>
+                        <span class="text-gray-300">Days remaining in every response</span>
+                    </div>
+                    <div class="flex items-center gap-x-3 text-sm">
+                        <div class="w-2 h-2 bg-[#3b82f6]"></div>
+                        <span class="text-gray-300">Ban & expiry handled server-side</span>
+                    </div>
+                </div>
+                <div class="mt-10">
+                    <a href="/docs" class="btn-primary px-6 py-3 mono text-sm font-bold inline-block">FULL API DOCS →</a>
+                </div>
+            </div>
+            <div>
+                <!-- Language tabs -->
+                <div class="flex gap-x-2 mb-4 mono text-xs">
+                    <button onclick="showLang('py')" class="lang-tab active px-4 py-2" id="lang-py">Python</button>
+                    <button onclick="showLang('cs')" class="lang-tab px-4 py-2" id="lang-cs">C#</button>
+                    <button onclick="showLang('js')" class="lang-tab px-4 py-2" id="lang-js">JavaScript</button>
+                    <button onclick="showLang('curl')" class="lang-tab px-4 py-2" id="lang-curl">cURL</button>
+                </div>
+                
+                <div id="code-py" class="code-block p-6 mono text-sm">
+<pre class="text-gray-300 leading-relaxed text-xs"><span class="text-gray-500"># Verify a license key (Python)</span>
+<span class="text-[#3b82f6]">import</span> requests
+
+resp = requests.<span class="text-yellow-400">post</span>(
+    <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>,
+    json={
+        <span class="text-green-400">"app_id"</span>: <span class="text-green-400">"APP_XXXXXXXX"</span>,
+        <span class="text-green-400">"key"</span>: user_key,
+        <span class="text-green-400">"hwid"</span>: get_hwid()
+    }
+)
+data = resp.<span class="text-yellow-400">json</span>()
+<span class="text-[#3b82f6]">if</span> resp.status_code == <span class="text-purple-400">200</span>:
+    <span class="text-yellow-400">print</span>(<span class="text-green-400">f"✓ Valid — {data['days_left']} days left"</span>)
+<span class="text-[#3b82f6]">else</span>:
+    <span class="text-yellow-400">print</span>(<span class="text-green-400">f"✗ {data['detail']}"</span>)</pre>
+                </div>
+                
+                <div id="code-cs" class="code-block p-6 mono text-sm hidden">
+<pre class="text-gray-300 leading-relaxed text-xs"><span class="text-gray-500">// Verify a license key (C#)</span>
+<span class="text-[#3b82f6]">var</span> client = <span class="text-[#3b82f6]">new</span> <span class="text-yellow-400">HttpClient</span>();
+<span class="text-[#3b82f6]">var</span> payload = <span class="text-[#3b82f6]">new</span> {
+    app_id = <span class="text-green-400">"APP_XXXXXXXX"</span>,
+    key = userKey,
+    hwid = GetHWID()
+};
+<span class="text-[#3b82f6]">var</span> json = JsonSerializer.<span class="text-yellow-400">Serialize</span>(payload);
+<span class="text-[#3b82f6]">var</span> content = <span class="text-[#3b82f6]">new</span> StringContent(json, Encoding.UTF8, <span class="text-green-400">"application/json"</span>);
+<span class="text-[#3b82f6]">var</span> res = <span class="text-[#3b82f6]">await</span> client.<span class="text-yellow-400">PostAsync</span>(
+    <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>, content);
+<span class="text-[#3b82f6]">if</span> (res.IsSuccessStatusCode) LaunchApp();</pre>
+                </div>
+                
+                <div id="code-js" class="code-block p-6 mono text-sm hidden">
+<pre class="text-gray-300 leading-relaxed text-xs"><span class="text-gray-500">// Verify a license key (Node.js)</span>
+<span class="text-[#3b82f6]">const</span> res = <span class="text-[#3b82f6]">await</span> <span class="text-yellow-400">fetch</span>(
+  <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>,
+  {
+    method: <span class="text-green-400">"POST"</span>,
+    headers: { <span class="text-green-400">"Content-Type"</span>: <span class="text-green-400">"application/json"</span> },
+    body: JSON.<span class="text-yellow-400">stringify</span>({
+      app_id: <span class="text-green-400">"APP_XXXXXXXX"</span>,
+      key: userKey,
+      hwid: getHWID()
+    })
+  }
+);
+<span class="text-[#3b82f6]">const</span> data = <span class="text-[#3b82f6]">await</span> res.<span class="text-yellow-400">json</span>();
+<span class="text-[#3b82f6]">if</span> (res.ok) launchApp(data.days_left);</pre>
+                </div>
+                
+                <div id="code-curl" class="code-block p-6 mono text-sm hidden">
+<pre class="text-gray-300 leading-relaxed text-xs"><span class="text-gray-500"># Verify a license key (cURL)</span>
+curl -X POST \
+  https://projexauth.site/v1/client/verify-license \
+  -H <span class="text-green-400">"Content-Type: application/json"</span> \
+  -d <span class="text-green-400">'{
+    "app_id": "APP_XXXXXXXX",
+    "key": "YOUR_LICENSE_KEY",
+    "hwid": "HARDWARE_ID"
+  }'</span>
+
+<span class="text-gray-500"># Response:</span>
+{
+  <span class="text-green-400">"status"</span>: <span class="text-green-400">"success"</span>,
+  <span class="text-green-400">"days_left"</span>: <span class="text-purple-400">29</span>
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-24 px-6 border-t border-white/5">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-16">
+            <div class="badge mono text-xs px-4 py-2 inline-flex mb-4">PRICING</div>
+            <h2 class="text-4xl font-bold mb-4">Simple, transparent pricing</h2>
+            <p class="text-gray-400">Start free. Scale as you grow.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="pricing-card p-8">
+                <div class="mono text-xs text-gray-500 tracking-widest mb-4">FREE</div>
+                <div class="text-4xl font-bold mb-6">$0<span class="text-gray-500 text-lg font-normal">/mo</span></div>
+                <div class="space-y-3 mb-8 text-sm text-gray-400">
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> 1 Application</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> 50 Users</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> 100 Licenses</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> HWID Locking</div>
+                    <div class="flex items-center gap-x-2"><span class="text-gray-600">✗</span> API Access</div>
+                </div>
+                <a href="/auth" class="btn-ghost block text-center py-3 mono text-sm">GET STARTED</a>
+            </div>
+            <div class="pricing-card featured p-8">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="mono text-xs text-[#3b82f6] tracking-widest">PRO</div>
+                    <div class="badge mono text-xs px-2 py-1">POPULAR</div>
+                </div>
+                <div class="text-4xl font-bold mb-6">$9<span class="text-gray-400 text-lg font-normal">/mo</span></div>
+                <div class="space-y-3 mb-8 text-sm text-gray-300">
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Unlimited Apps</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Unlimited Users</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Unlimited Licenses</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Full API Access</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Priority Support</div>
+                </div>
+                <a href="/auth" class="btn-primary block text-center py-3 mono text-sm font-bold">START PRO →</a>
+            </div>
+            <div class="pricing-card p-8">
+                <div class="mono text-xs text-gray-500 tracking-widest mb-4">ENTERPRISE</div>
+                <div class="text-4xl font-bold mb-6">Custom</div>
+                <div class="space-y-3 mb-8 text-sm text-gray-400">
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Everything in Pro</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Custom Domain</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> Dedicated Servers</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> SLA 99.99%</div>
+                    <div class="flex items-center gap-x-2"><span class="text-[#3b82f6]">✓</span> White-label</div>
+                </div>
+                <a href="#" class="btn-ghost block text-center py-3 mono text-sm">CONTACT SALES</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 px-6 py-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-x-3">
+            <div class="bg-[#3b82f6] text-black font-bold px-2 py-1 text-sm mono">PA</div>
+            <span class="font-bold tracking-wider">PROJEX<span class="text-[#3b82f6]">AUTH</span></span>
+        </div>
+        <div class="mono text-xs text-gray-600 tracking-widest">
+            © 2026 PROJEX AUTH • ENTERPRISE AUTHENTICATION PLATFORM
+        </div>
+        <div class="flex gap-x-6 mono text-xs text-gray-500">
+            <a href="/docs" class="hover:text-white transition-colors">Docs</a>
+            <a href="/auth" class="hover:text-white transition-colors">Login</a>
+            <a href="/dashboard" class="hover:text-white transition-colors">Dashboard</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+function showLang(lang) {
+    ['py','cs','js','curl'].forEach(l => {
+        document.getElementById('code-'+l).classList.add('hidden');
+        document.getElementById('lang-'+l).classList.remove('active');
+    });
+    document.getElementById('code-'+lang).classList.remove('hidden');
+    document.getElementById('lang-'+lang).classList.add('active');
+}
+</script>
+</body>
+</html>

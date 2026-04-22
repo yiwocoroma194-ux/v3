@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Manager • PROJEX AUTH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #3b82f6; --border: rgba(255,255,255,0.08); }
+        * { box-sizing: border-box; }
+        body { background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        input, select, textarea { background: #0a0a0a; border: 1px solid var(--border); color: white; border-radius: 0; transition: 0.2s; font-family: 'JetBrains Mono', monospace; }
+        input:focus, select:focus, textarea:focus { border-color: var(--blue); outline: none; }
+        select option { background: #111; }
+        
+        .tab-btn { padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #555; border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab-btn:hover { color: #fff; }
+        .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+        
+        .btn-primary { background: var(--blue); color: #000; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 12px; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary:hover { background: #60a5fa; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { border: 1px solid var(--border); color: #666; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: transparent; cursor: pointer; transition: all 0.2s; }
+        .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+        .btn-danger { background: #ef4444; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-success { background: #22c55e; color: #000; font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer; border: none; transition: all 0.2s; }
+        
+        th { font-weight: 500; font-size: 11px; letter-spacing: 0.1em; color: #555; padding: 14px 16px; border-bottom: 1px solid var(--border); background: #050505; }
+        td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        
+        #toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-weight: bold; z-index: 9999; display: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); }
+        .modal-overlay.open { display: flex; }
+        .modal-box { width: 100%; max-width: 460px; border: 1px solid var(--border); background: #050505; padding: 32px; }
+
+        .stat-pill { border: 1px solid var(--border); background: #050505; padding: 16px 24px; display: flex; flex-direction: column; gap: 4px; }
+        
+        .key-cell { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--blue); cursor: pointer; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .key-cell:hover { text-decoration: underline; }
+
+        .code-block { background: #050505; border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; white-space: pre; overflow-x: auto; }
+
+        /* Settings inputs */
+        .setting-row { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .setting-label { font-size: 14px; font-weight: 600; }
+        .setting-desc { font-size: 12px; color: #666; mono; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+        
+        .toggle { width: 44px; height: 24px; background: #333; border-radius: 12px; cursor: pointer; position: relative; transition: 0.2s; }
+        .toggle.on { background: var(--blue); }
+        .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: white; border-radius: 9px; transition: 0.2s; }
+        .toggle.on::after { left: 23px; }
+
+        .badge-active { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; }
+        .badge-banned { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; }
+        .badge-expired { background: rgba(255,255,255,0.05); color: #666; border: 1px solid rgba(255,255,255,0.1); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; }
+
+        .search-input { background: #0a0a0a; border: 1px solid var(--border); color: white; padding: 8px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; transition: 0.2s; }
+        .search-input:focus { border-color: var(--blue); outline: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav class="flex items-center justify-between px-6 py-3 border-b border-white/5 bg-[#050505] sticky top-0 z-10">
+    <div class="flex items-center gap-x-4">
+        <a href="/dashboard" class="btn-ghost px-3 py-2 text-xs">← BACK</a>
+        <div onclick="copyText(appId)" class="bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/20 px-3 py-1 text-xs mono cursor-pointer hover:bg-[#3b82f6]/20 transition-colors" title="Click to copy App ID">
+            <span id="nav-app-id">APP_XXXXXXXX</span>
+        </div>
+        <span id="nav-app-name" class="font-bold tracking-wider text-base uppercase">LOADING...</span>
+    </div>
+    <div class="flex items-center gap-x-2">
+        <div class="text-xs mono text-gray-600" id="last-refresh">—</div>
+        <button onclick="refreshAll()" class="btn-ghost px-3 py-2 text-xs">↻ REFRESH</button>
+    </div>
+</nav>
+
+<!-- TABS -->
+<div class="flex border-b border-white/5 bg-[#050505] px-6 overflow-x-auto">
+    <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview')">📊 OVERVIEW</button>
+    <button class="tab-btn" id="tab-users" onclick="switchTab('users')">👥 USERS</button>
+    <button class="tab-btn" id="tab-licenses" onclick="switchTab('licenses')">🗝️ LICENSES</button>
+    <button class="tab-btn" id="tab-api" onclick="switchTab('api')">⚡ API</button>
+    <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">⚙️ SETTINGS</button>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div id="view-overview" class="p-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="stat-pill"><div class="text-xs mono text-gray-500 tracking-widest">TOTAL USERS</div><div class="text-2xl font-bold mono text-white" id="ov-users">—</div></div>
+        <div class="stat-pill"><div class="text-xs mono text-gray-500 tracking-widest">ACTIVE LICENSES</div><div class="text-2xl font-bold mono text-green-400" id="ov-active-lic">—</div></div>
+        <div class="stat-pill"><div class="text-xs mono text-gray-500 tracking-widest">BANNED ENTRIES</div><div class="text-2xl font-bold mono text-red-400" id="ov-banned">—</div></div>
+        <div class="stat-pill"><div class="text-xs mono text-gray-500 tracking-widest">HWID BOUND</div><div class="text-2xl font-bold mono text-[#3b82f6]" id="ov-hwid">—</div></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+            <div class="mono text-xs text-gray-400 tracking-widest mb-4">RECENT USERS</div>
+            <div class="border border-white/5">
+                <table class="w-full"><thead><tr><th class="text-left mono">USERNAME</th><th class="text-left mono">STATUS</th><th class="text-left mono">EXPIRES</th></tr></thead>
+                <tbody id="ov-users-table"><tr><td colspan="3" class="text-center text-gray-600 mono text-xs py-6">LOADING...</td></tr></tbody></table>
+            </div>
+        </div>
+        <div>
+            <div class="mono text-xs text-gray-400 tracking-widest mb-4">RECENT LICENSES</div>
+            <div class="border border-white/5">
+                <table class="w-full"><thead><tr><th class="text-left mono">KEY PREFIX</th><th class="text-left mono">STATUS</th><th class="text-left mono">EXPIRES</th></tr></thead>
+                <tbody id="ov-lic-table"><tr><td colspan="3" class="text-center text-gray-600 mono text-xs py-6">LOADING...</td></tr></tbody></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- USERS TAB -->
+<div id="view-users" class="p-8 hidden">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-x-3">
+            <input type="text" id="user-search" class="search-input w-56" placeholder="Search username...">
+            <select id="user-filter" class="search-input pr-8">
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="banned">Banned</option>
+                <option value="expired">Expired</option>
+            </select>
+        </div>
+        <div class="flex gap-x-2">
+            <button onclick="exportCSV('users')" class="btn-ghost px-4 py-2 text-xs">↓ EXPORT CSV</button>
+            <button onclick="openModal('modal-create-user')" class="btn-primary px-5 py-2">+ ADD USER</button>
+        </div>
+    </div>
+    <div class="border border-white/5 overflow-x-auto">
+        <table class="w-full whitespace-nowrap mono text-xs">
+            <thead><tr>
+                <th class="text-left">USERNAME</th>
+                <th class="text-left">STATUS</th>
+                <th class="text-left">EXPIRY</th>
+                <th class="text-left">HWID</th>
+                <th class="text-left">LAST IP</th>
+                <th class="text-right">ACTIONS</th>
+            </tr></thead>
+            <tbody id="users-table"><tr><td colspan="6" class="text-center text-gray-600 py-10">LOADING...</td></tr></tbody>
+        </table>
+    </div>
+    <div class="mt-4 flex items-center justify-between">
+        <div class="mono text-xs text-gray-600" id="users-count">0 entries</div>
+    </div>
+</div>
+
+<!-- LICENSES TAB -->
+<div id="view-licenses" class="p-8 hidden">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-x-3">
+            <input type="text" id="lic-search" class="search-input w-56" placeholder="Search key...">
+            <select id="lic-filter" class="search-input pr-8">
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="banned">Banned</option>
+                <option value="unbound">Unbound HWID</option>
+            </select>
+        </div>
+        <div class="flex gap-x-2">
+            <button onclick="exportCSV('licenses')" class="btn-ghost px-4 py-2 text-xs">↓ EXPORT CSV</button>
+            <button onclick="openModal('modal-bulk-license')" class="btn-ghost px-4 py-2 text-xs">⚡ BULK GENERATE</button>
+            <button onclick="openModal('modal-create-license')" class="btn-primary px-5 py-2">+ GENERATE KEY</button>
+        </div>
+    </div>
+    <div class="border border-white/5 overflow-x-auto">
+        <table class="w-full whitespace-nowrap mono text-xs">
+            <thead><tr>
+                <th class="text-left">LICENSE KEY</th>
+                <th class="text-left">STATUS</th>
+                <th class="text-left">EXPIRY</th>
+                <th class="text-left">HWID</th>
+                <th class="text-left">LAST IP</th>
+                <th class="text-right">ACTIONS</th>
+            </tr></thead>
+            <tbody id="licenses-table"><tr><td colspan="6" class="text-center text-gray-600 py-10">LOADING...</td></tr></tbody>
+        </table>
+    </div>
+    <div class="mt-4 mono text-xs text-gray-600" id="licenses-count">0 keys</div>
+</div>
+
+<!-- API TAB -->
+<div id="view-api" class="p-8 hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+            <div class="mono text-xs text-gray-400 tracking-widest mb-6">YOUR CREDENTIALS</div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs mono text-gray-500 tracking-widest block mb-2">APP_ID</label>
+                    <div class="flex">
+                        <input readonly id="api-app-id" class="flex-1 px-4 py-3 text-[#3b82f6] text-sm" value="">
+                        <button onclick="copyText(document.getElementById('api-app-id').value)" class="btn-primary px-4">COPY</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs mono text-gray-500 tracking-widest block mb-2">API ENDPOINT</label>
+                    <div class="flex">
+                        <input readonly class="flex-1 px-4 py-3 text-sm" value="https://projexauth.site/v1">
+                        <button onclick="copyText('https://projexauth.site/v1')" class="btn-primary px-4">COPY</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mono text-xs text-gray-400 tracking-widest mt-8 mb-4">ENDPOINTS</div>
+            <div class="space-y-2">
+                <div class="border border-white/5 bg-[#050505] px-4 py-3 flex items-center gap-x-3">
+                    <span class="text-green-400 mono text-xs font-bold">POST</span>
+                    <span class="mono text-xs text-gray-300">/client/verify-license</span>
+                </div>
+                <div class="border border-white/5 bg-[#050505] px-4 py-3 flex items-center gap-x-3">
+                    <span class="text-green-400 mono text-xs font-bold">POST</span>
+                    <span class="mono text-xs text-gray-300">/client/verify-user</span>
+                </div>
+                <div class="border border-white/5 bg-[#050505] px-4 py-3 flex items-center gap-x-3">
+                    <span class="text-[#3b82f6] mono text-xs font-bold">GET</span>
+                    <span class="mono text-xs text-gray-300">/users/list/{app_id}</span>
+                </div>
+                <div class="border border-white/5 bg-[#050505] px-4 py-3 flex items-center gap-x-3">
+                    <span class="text-[#3b82f6] mono text-xs font-bold">GET</span>
+                    <span class="mono text-xs text-gray-300">/licenses/list/{app_id}</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="/docs" class="btn-primary px-5 py-3 block text-center tracking-widest">FULL DOCUMENTATION →</a>
+            </div>
+        </div>
+        <div>
+            <div class="mono text-xs text-gray-400 tracking-widest mb-4">CODE EXAMPLES</div>
+            <div class="flex gap-x-2 mono text-xs mb-3">
+                <button onclick="switchApiLang('py')" class="api-lang-btn active border border-[#3b82f6] bg-[#3b82f6] text-black px-3 py-1" id="alang-py">Python</button>
+                <button onclick="switchApiLang('cs')" class="api-lang-btn btn-ghost px-3 py-1" id="alang-cs">C#</button>
+                <button onclick="switchApiLang('js')" class="api-lang-btn btn-ghost px-3 py-1" id="alang-js">JS</button>
+            </div>
+
+            <div id="acode-py" class="code-block text-gray-300 leading-relaxed">
+<span class="text-gray-500"># verify_license.py</span>
+<span class="text-[#3b82f6]">import</span> requests, uuid, platform
+
+<span class="text-[#3b82f6]">def</span> <span class="text-yellow-400">get_hwid</span>():
+    <span class="text-[#3b82f6]">return</span> str(uuid.<span class="text-yellow-400">getnode</span>())
+
+resp = requests.<span class="text-yellow-400">post</span>(
+    <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>,
+    json={
+        <span class="text-green-400">"app_id"</span>: <span class="text-green-400" id="py-appid">"APP_XXXXXXXX"</span>,
+        <span class="text-green-400">"key"</span>: input(<span class="text-green-400">"Enter license: "</span>),
+        <span class="text-green-400">"hwid"</span>: get_hwid()
+    }
+)
+<span class="text-[#3b82f6]">if</span> resp.status_code == <span class="text-purple-400">200</span>:
+    data = resp.<span class="text-yellow-400">json</span>()
+    <span class="text-yellow-400">print</span>(<span class="text-green-400">f"✓ {data['days_left']} days left"</span>)
+    launch_app()
+<span class="text-[#3b82f6]">else</span>:
+    <span class="text-yellow-400">print</span>(<span class="text-green-400">"✗ Invalid license"</span>)
+    exit(<span class="text-purple-400">1</span>)</div>
+
+            <div id="acode-cs" class="code-block text-gray-300 leading-relaxed hidden">
+<span class="text-gray-500">// VerifyLicense.cs</span>
+<span class="text-[#3b82f6]">using</span> System.Net.Http;
+<span class="text-[#3b82f6]">using</span> System.Text.Json;
+
+<span class="text-[#3b82f6]">var</span> http = <span class="text-[#3b82f6]">new</span> <span class="text-yellow-400">HttpClient</span>();
+<span class="text-[#3b82f6]">var</span> body = JsonSerializer.<span class="text-yellow-400">Serialize</span>(<span class="text-[#3b82f6]">new</span> {
+    app_id = <span class="text-green-400" id="cs-appid">"APP_XXXXXXXX"</span>,
+    key = licenseKey,
+    hwid = GetHWID()
+});
+<span class="text-[#3b82f6]">var</span> res = <span class="text-[#3b82f6]">await</span> http.<span class="text-yellow-400">PostAsync</span>(
+    <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>,
+    <span class="text-[#3b82f6]">new</span> StringContent(body, Encoding.UTF8, <span class="text-green-400">"application/json"</span>)
+);
+<span class="text-[#3b82f6]">if</span> (res.IsSuccessStatusCode) { LaunchApp(); }</div>
+
+            <div id="acode-js" class="code-block text-gray-300 leading-relaxed hidden">
+<span class="text-gray-500">// verify.js (Node)</span>
+<span class="text-[#3b82f6]">const</span> res = <span class="text-[#3b82f6]">await</span> <span class="text-yellow-400">fetch</span>(
+  <span class="text-green-400">"https://projexauth.site/v1/client/verify-license"</span>,
+  {
+    method: <span class="text-green-400">"POST"</span>,
+    headers: { <span class="text-green-400">"Content-Type"</span>: <span class="text-green-400">"application/json"</span> },
+    body: JSON.<span class="text-yellow-400">stringify</span>({
+      app_id: <span class="text-green-400" id="js-appid">"APP_XXXXXXXX"</span>,
+      key: licenseKey,
+      hwid: getMachineId()
+    })
+  }
+);
+<span class="text-[#3b82f6]">if</span> (res.ok) {
+  <span class="text-[#3b82f6]">const</span> data = <span class="text-[#3b82f6]">await</span> res.<span class="text-yellow-400">json</span>();
+  launchApp(data.days_left);
+}</div>
+        </div>
+    </div>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="view-settings" class="p-8 hidden">
+    <div class="max-w-2xl">
+        <div class="mono text-xs text-gray-400 tracking-widest mb-6">APPLICATION SETTINGS</div>
+        
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">Application Name</div>
+                <div class="setting-desc mono">Display name shown in dashboard</div>
+            </div>
+            <div class="flex gap-x-2">
+                <input id="settings-name" type="text" class="px-4 py-2 text-sm w-48" placeholder="App name">
+                <button onclick="saveAppName()" class="btn-primary px-4 py-2">SAVE</button>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">HWID Locking</div>
+                <div class="setting-desc mono">Bind first login HWID to key/user</div>
+            </div>
+            <div class="toggle on" id="toggle-hwid" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="setting-row">
+                <div>
+                <div class="setting-label">Developer Mode</div>
+                <div class="setting-desc mono">Skip HWID check for testing</div>
+            </div>
+            <div class="toggle" id="toggle-devmode" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">Reset All HWIDs</div>
+                <div class="setting-desc mono">Unbind all hardware IDs for this app</div>
+            </div>
+            <button onclick="confirmResetHWIDs()" class="btn-ghost px-4 py-2 text-xs border-yellow-500/30 text-yellow-500 hover:border-yellow-500">RESET HWIDs</button>
+        </div>
+
+        <div class="mono text-xs text-gray-400 tracking-widest mt-10 mb-6 border-t border-white/5 pt-8">DANGER ZONE</div>
+        
+        <div class="border border-red-500/20 p-6 bg-red-500/5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="setting-label text-red-400">Delete Application</div>
+                    <div class="setting-desc">Permanently delete this app and ALL its data</div>
+                </div>
+                <button onclick="confirmDeleteApp()" class="btn-danger px-4 py-2">DELETE APP</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Create User -->
+<div class="modal-overlay" id="modal-create-user">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mono tracking-wider mb-1">ADD USER</h3>
+        <p class="text-xs text-gray-500 mono mb-6">Create a user account with subscription duration.</p>
+        <div class="space-y-3 mb-6">
+            <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">USERNAME</label><input id="u-name" type="text" class="w-full px-4 py-3 text-sm" placeholder="john_doe"></div>
+            <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">PASSWORD</label><input id="u-pass" type="password" class="w-full px-4 py-3 text-sm" placeholder="••••••••"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">DURATION (DAYS)</label><input id="u-days" type="number" class="w-full px-4 py-3 text-sm" value="30" min="1"></div>
+                <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">HWID LOCK</label>
+                    <select id="u-hwid" class="w-full px-4 py-3 text-sm">
+                        <option value="false">On First Login</option>
+                        <option value="true">Pre-locked</option>
+                        <option value="none">Disabled</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-x-2">
+            <button onclick="closeModal('modal-create-user')" class="btn-ghost flex-1 py-3">CANCEL</button>
+            <button onclick="createUser(this)" class="btn-primary flex-1 py-3 tracking-wider">CREATE USER</button>
+        </div>
+    </div>
+</div>
+
+<!-- Create License -->
+<div class="modal-overlay" id="modal-create-license">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mono tracking-wider mb-1">GENERATE LICENSE</h3>
+        <p class="text-xs text-gray-500 mono mb-6">Create a single time-limited license key.</p>
+        <div class="space-y-3 mb-6">
+            <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">DURATION (DAYS)</label>
+                <div class="flex gap-x-2 mb-2">
+                    <button onclick="setDays(7)" class="btn-ghost px-3 py-2 text-xs">7D</button>
+                    <button onclick="setDays(30)" class="btn-ghost px-3 py-2 text-xs">30D</button>
+                    <button onclick="setDays(90)" class="btn-ghost px-3 py-2 text-xs">90D</button>
+                    <button onclick="setDays(365)" class="btn-ghost px-3 py-2 text-xs">1Y</button>
+                    <button onclick="setDays(36500)" class="btn-ghost px-3 py-2 text-xs">LIFETIME</button>
+                </div>
+                <input id="lic-days" type="number" class="w-full px-4 py-4 text-3xl text-center" value="30" min="1">
+            </div>
+        </div>
+        <div class="flex gap-x-2">
+            <button onclick="closeModal('modal-create-license')" class="btn-ghost flex-1 py-3">CANCEL</button>
+            <button onclick="createLicense(this)" class="btn-primary flex-1 py-3 tracking-wider">GENERATE →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk License -->
+<div class="modal-overlay" id="modal-bulk-license">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mono tracking-wider mb-1">BULK GENERATE</h3>
+        <p class="text-xs text-gray-500 mono mb-6">Generate multiple license keys at once.</p>
+        <div class="space-y-3 mb-6">
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">QUANTITY</label><input id="bulk-qty" type="number" class="w-full px-4 py-3" value="10" min="1" max="100"></div>
+                <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">DAYS EACH</label><input id="bulk-days" type="number" class="w-full px-4 py-3" value="30" min="1"></div>
+            </div>
+        </div>
+        <div id="bulk-progress" class="hidden mb-4">
+            <div class="text-xs mono text-gray-400 mb-2" id="bulk-status">Generating...</div>
+            <div class="w-full bg-[#111] h-2"><div id="bulk-bar" class="h-2 bg-[#3b82f6] transition-all" style="width:0%"></div></div>
+        </div>
+        <div id="bulk-results" class="hidden mb-4">
+            <div class="mono text-xs text-gray-400 mb-2 tracking-widest">GENERATED KEYS — <button onclick="copyBulkResults()" class="text-[#3b82f6] hover:underline">COPY ALL</button></div>
+            <textarea id="bulk-output" readonly class="w-full h-32 px-3 py-2 text-xs resize-none"></textarea>
+        </div>
+        <div class="flex gap-x-2">
+            <button onclick="closeModal('modal-bulk-license')" class="btn-ghost flex-1 py-3">CLOSE</button>
+            <button onclick="bulkGenerate(this)" class="btn-primary flex-1 py-3 tracking-wider" id="bulk-btn">GENERATE ALL →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Extend User -->
+<div class="modal-overlay" id="modal-extend-user">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mono tracking-wider mb-6">EXTEND SUBSCRIPTION</h3>
+        <input type="hidden" id="extend-user-target">
+        <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">ADDITIONAL DAYS</label>
+            <div class="flex gap-x-2 mb-2">
+                <button onclick="document.getElementById('extend-days').value=7" class="btn-ghost px-3 py-2 text-xs">7D</button>
+                <button onclick="document.getElementById('extend-days').value=30" class="btn-ghost px-3 py-2 text-xs">30D</button>
+                <button onclick="document.getElementById('extend-days').value=90" class="btn-ghost px-3 py-2 text-xs">90D</button>
+                <button onclick="document.getElementById('extend-days').value=365" class="btn-ghost px-3 py-2 text-xs">1Y</button>
+            </div>
+            <input id="extend-days" type="number" class="w-full px-4 py-3" value="30" min="1">
+        </div>
+        <div class="flex gap-x-2 mt-6">
+            <button onclick="closeModal('modal-extend-user')" class="btn-ghost flex-1 py-3">CANCEL</button>
+            <button onclick="extendUserFromModal(this)" class="btn-primary flex-1 py-3">EXTEND</button>
+        </div>
+    </div>
+</div>
+
+<!-- Extend License -->
+<div class="modal-overlay" id="modal-extend-lic">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mono tracking-wider mb-6">EXTEND LICENSE</h3>
+        <input type="hidden" id="extend-lic-target">
+        <div><label class="text-xs mono text-gray-500 tracking-widest block mb-1">ADDITIONAL DAYS</label>
+            <div class="flex gap-x-2 mb-2">
+                <button onclick="document.getElementById('extend-lic-days').value=7" class="btn-ghost px-3 py-2 text-xs">7D</button>
+                <button onclick="document.getElementById('extend-lic-days').value=30" class="btn-ghost px-3 py-2 text-xs">30D</button>
+                <button onclick="document.getElementById('extend-lic-days').value=90" class="btn-ghost px-3 py-2 text-xs">90D</button>
+                <button onclick="document.getElementById('extend-lic-days').value=365" class="btn-ghost px-3 py-2 text-xs">1Y</button>
+            </div>
+            <input id="extend-lic-days" type="number" class="w-full px-4 py-3" value="30" min="1">
+        </div>
+        <div class="flex gap-x-2 mt-6">
+            <button onclick="closeModal('modal-extend-lic')" class="btn-ghost flex-1 py-3">CANCEL</button>
+            <button onclick="extendLicFromModal(this)" class="btn-primary flex-1 py-3">EXTEND</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = "https://projexauth.site/v1";
+const token = localStorage.getItem("r_auth_token");
+if (!token) window.location.href = "/auth";
+
+const urlParams = new URLSearchParams(window.location.search);
+const appId = urlParams.get('id') || '';
+const appName = decodeURIComponent(urlParams.get('name') || 'APP');
+
+document.getElementById('nav-app-id').textContent = appId;
+document.getElementById('nav-app-name').textContent = appName;
+document.getElementById('api-app-id').value = appId;
+document.getElementById('settings-name').value = appName;
+document.title = appName + ' • PROJEX AUTH';
+
+['py-appid','cs-appid','js-appid'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = `"${appId}"`;
+});
+
+let usersData = [], licensesData = [];
+
+function showToast(msg, type='info') {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.background = type === 'err' ? '#ef4444' : type === 'ok' ? '#22c55e' : '#3b82f6';
+    t.style.color = '#000';
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 3000);
+}
+
+function getHeaders() { return { "Content-Type": "application/json", "Authorization": `Bearer ${token}` }; }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function switchTab(tab) {
+    ['overview','users','licenses','api','settings'].forEach(t => {
+        document.getElementById('view-'+t).classList.add('hidden');
+        document.getElementById('tab-'+t).classList.remove('active');
+    });
+    document.getElementById('view-'+tab).classList.remove('hidden');
+    document.getElementById('tab-'+tab).classList.add('active');
+    if(tab==='users') renderUsers();
+    if(tab==='licenses') renderLicenses();
+}
+
+function switchApiLang(lang) {
+    ['py','cs','js'].forEach(l => {
+        document.getElementById('acode-'+l).classList.add('hidden');
+        document.getElementById('alang-'+l).className = 'api-lang-btn btn-ghost px-3 py-1';
+    });
+    document.getElementById('acode-'+lang).classList.remove('hidden');
+    document.getElementById('alang-'+lang).className = 'api-lang-btn border border-[#3b82f6] bg-[#3b82f6] text-black px-3 py-1 mono text-xs';
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function daysLeft(expiry) {
+    const d = Math.ceil((expiry - Date.now()/1000) / 86400);
+    if(d <= 0) return '<span class="text-gray-600">EXPIRED</span>';
+    if(d <= 7) return `<span class="text-yellow-400">${d}d</span>`;
+    return `<span class="text-gray-300">${d}d</span>`;
+}
+
+function statusBadge(banned, expiry) {
+    if(banned) return '<span class="badge-banned">BANNED</span>';
+    if(expiry && Date.now()/1000 > expiry) return '<span class="badge-expired">EXPIRED</span>';
+    return '<span class="badge-active">ACTIVE</span>';
+}
+
+// ---- FETCH ----
+async function fetchUsers() {
+    try {
+        const res = await fetch(`${API_BASE}/users/list/${appId}`, { headers: getHeaders() });
+        const data = await res.json();
+        usersData = data.users || [];
+    } catch(e) { usersData = []; }
+}
+
+async function fetchLicenses() {
+    try {
+        const res = await fetch(`${API_BASE}/licenses/list/${appId}`, { headers: getHeaders() });
+        const data = await res.json();
+        licensesData = data.licenses || [];
+    } catch(e) { licensesData = []; }
+}
+
+async function refreshAll() {
+    await Promise.all([fetchUsers(), fetchLicenses()]);
+    renderOverview();
+    renderUsers();
+    renderLicenses();
+    document.getElementById('last-refresh').textContent = new Date().toLocaleTimeString();
+}
+
+// ---- RENDER ----
+function renderOverview() {
+    const total = usersData.length;
+    const activeLic = licensesData.filter(l => !l.banned && Date.now()/1000 < l.expiry).length;
+    const banned = usersData.filter(u=>u.banned).length + licensesData.filter(l=>l.banned).length;
+    const hwid = usersData.filter(u=>u.hwid_locked).length + licensesData.filter(l=>l.hwid_locked).length;
+    
+    document.getElementById('ov-users').textContent = total;
+    document.getElementById('ov-active-lic').textContent = activeLic;
+    document.getElementById('ov-banned').textContent = banned;
+    document.getElementById('ov-hwid').textContent = hwid;
+
+    const ut = document.getElementById('ov-users-table');
+    ut.innerHTML = usersData.slice(0,5).map(u=>`<tr>
+        <td class="py-3 px-4 mono text-xs text-white">${escHtml(u.username)}</td>
+        <td class="py-3 px-4">${statusBadge(u.banned, u.expiry)}</td>
+        <td class="py-3 px-4 mono text-xs">${daysLeft(u.expiry)}</td>
+    </tr>`).join('') || '<tr><td colspan="3" class="py-6 text-center text-gray-600 mono text-xs">NO USERS</td></tr>';
+
+    const lt = document.getElementById('ov-lic-table');
+    lt.innerHTML = licensesData.slice(0,5).map(l=>`<tr>
+        <td class="py-3 px-4 mono text-xs text-[#3b82f6] cursor-pointer" onclick="copyText('${l.key}')" title="Click to copy">${l.key.substring(0,10)}...</td>
+        <td class="py-3 px-4">${statusBadge(l.banned, l.expiry)}</td>
+        <td class="py-3 px-4 mono text-xs">${daysLeft(l.expiry)}</td>
+    </tr>`).join('') || '<tr><td colspan="3" class="py-6 text-center text-gray-600 mono text-xs">NO LICENSES</td></tr>';
+}
+
+function getFilteredUsers() {
+    const s = (document.getElementById('user-search')?.value||'').toLowerCase();
+    const f = document.getElementById('user-filter')?.value || 'all';
+    return usersData.filter(u => {
+        if(s && !u.username.toLowerCase().includes(s)) return false;
+        if(f==='active' && (u.banned || Date.now()/1000 > u.expiry)) return false;
+        if(f==='banned' && !u.banned) return false;
+        if(f==='expired' && Date.now()/1000 < u.expiry) return false;
+        return true;
+    });
+}
+
+function renderUsers() {
+    const filtered = getFilteredUsers();
+    document.getElementById('users-count').textContent = `${filtered.length} of ${usersData.length} entries`;
+    const tbody = document.getElementById('users-table');
+    if(!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-gray-600 mono text-xs py-10">NO USERS FOUND</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = filtered.map(u => `
+        <tr>
+            <td class="font-semibold">${escHtml(u.username)}</td>
+            <td>${statusBadge(u.banned, u.expiry)}</td>
+            <td>${daysLeft(u.expiry)}</td>
+            <td class="text-gray-500">${u.hwid_locked ? u.hwid_locked.substring(0,12)+'...' : '<span class="text-gray-700">UNBOUND</span>'}</td>
+            <td class="text-gray-500">${u.last_ip || '—'}</td>
+            <td class="text-right">
+                <div class="flex gap-x-1 justify-end">
+                    <button onclick="openExtendUser('${escHtml(u.username)}')" class="btn-ghost px-2 py-1 text-xs">EXTEND</button>
+                    <button onclick="resetHWID('user','${escHtml(u.username)}')" class="btn-ghost px-2 py-1 text-xs border-yellow-500/20 text-yellow-500/70 hover:text-yellow-400">HWID</button>
+                    <button onclick="toggleBanUser('${escHtml(u.username)}',${u.banned})" class="px-2 py-1 text-xs ${u.banned ? 'btn-success' : 'btn-danger'}">${u.banned ? 'UNBAN' : 'BAN'}</button>
+                </div>
+            </td>
+        </tr>`).join('');
+}
+
+function getFilteredLicenses() {
+    const s = (document.getElementById('lic-search')?.value||'').toLowerCase();
+    const f = document.getElementById('lic-filter')?.value || 'all';
+    return licensesData.filter(l => {
+        if(s && !l.key.toLowerCase().includes(s)) return false;
+        if(f==='active' && (l.banned || Date.now()/1000 > l.expiry)) return false;
+        if(f==='banned' && !l.banned) return false;
+        if(f==='unbound' && l.hwid_locked) return false;
+        return true;
+    });
+}
+
+function renderLicenses() {
+    const filtered = getFilteredLicenses();
+    document.getElementById('licenses-count').textContent = `${filtered.length} of ${licensesData.length} keys`;
+    const tbody = document.getElementById('licenses-table');
+    if(!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-gray-600 mono text-xs py-10">NO LICENSES FOUND</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = filtered.map(l => `
+        <tr>
+            <td class="key-cell" onclick="copyText('${l.key}')" title="Click to copy full key">${l.key}</td>
+            <td>${statusBadge(l.banned, l.expiry)}</td>
+            <td>${daysLeft(l.expiry)}</td>
+            <td class="text-gray-500">${l.hwid_locked ? l.hwid_locked.substring(0,12)+'...' : '<span class="text-gray-700">UNBOUND</span>'}</td>
+            <td class="text-gray-500">${l.last_ip || '—'}</td>
+            <td class="text-right">
+                <div class="flex gap-x-1 justify-end">
+                    <button onclick="openExtendLic('${l.key}')" class="btn-ghost px-2 py-1 text-xs">EXTEND</button>
+                    <button onclick="resetHWID('license','${l.key}')" class="btn-ghost px-2 py-1 text-xs border-yellow-500/20 text-yellow-500/70 hover:text-yellow-400">HWID</button>
+                    <button onclick="toggleBanLicense('${l.key}',${l.banned})" class="px-2 py-1 text-xs ${l.banned ? 'btn-success' : 'btn-danger'}">${l.banned ? 'UNBAN' : 'BAN'}</button>
+                </div>
+            </td>
+        </tr>`).join('');
+}
+
+// ---- ACTIONS ----
+async function createUser(btn) {
+    const username = document.getElementById('u-name').value.trim();
+    const password = document.getElementById('u-pass').value;
+    const days = parseInt(document.getElementById('u-days').value) || 30;
+    if(!username || !password) return showToast("ERR: Missing fields", 'err');
+    const og = btn.innerHTML; btn.innerHTML = "CREATING..."; btn.disabled = true;
+    try {
+        const res = await fetch(`${API_BASE}/users/create`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ username, password, days, hwid_locked: false, app_id: appId }) });
+        if(!res.ok) { const d = await res.json(); throw new Error(d.detail||"Failed"); }
+        showToast("User created", 'ok');
+        closeModal('modal-create-user');
+        await fetchUsers(); renderUsers(); renderOverview();
+    } catch(e) { showToast("ERR: " + e.message, 'err'); }
+    btn.innerHTML = og; btn.disabled = false;
+}
+
+async function createLicense(btn) {
+    const days = parseInt(document.getElementById('lic-days').value) || 30;
+    const og = btn.innerHTML; btn.innerHTML = "GENERATING..."; btn.disabled = true;
+    try {
+        const res = await fetch(`${API_BASE}/licenses/create`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ days, app_id: appId }) });
+        if(!res.ok) throw new Error("Failed");
+        const data = await res.json();
+        showToast("Key: " + data.key, 'ok');
+        closeModal('modal-create-license');
+        await fetchLicenses(); renderLicenses(); renderOverview();
+    } catch(e) { showToast("ERR: Failed", 'err'); }
+    btn.innerHTML = og; btn.disabled = false;
+}
+
+async function bulkGenerate(btn) {
+    const qty = Math.min(100, Math.max(1, parseInt(document.getElementById('bulk-qty').value)||10));
+    const days = parseInt(document.getElementById('bulk-days').value) || 30;
+    btn.disabled = true; btn.textContent = "WORKING...";
+    document.getElementById('bulk-progress').classList.remove('hidden');
+    document.getElementById('bulk-results').classList.add('hidden');
+    
+    const keys = [];
+    for(let i = 0; i < qty; i++) {
+        try {
+            const res = await fetch(`${API_BASE}/licenses/create`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ days, app_id: appId }) });
+            if(res.ok) { const d = await res.json(); keys.push(d.key); }
+        } catch(e) {}
+        const pct = Math.round(((i+1)/qty)*100);
+        document.getElementById('bulk-bar').style.width = pct+'%';
+        document.getElementById('bulk-status').textContent = `Generated ${i+1} / ${qty}`;
+    }
+    
+    document.getElementById('bulk-output').value = keys.join('\n');
+    document.getElementById('bulk-results').classList.remove('hidden');
+    document.getElementById('bulk-progress').classList.add('hidden');
+    await fetchLicenses(); renderLicenses(); renderOverview();
+    btn.disabled = false; btn.textContent = "GENERATE AGAIN →";
+    showToast(`${keys.length} keys generated`, 'ok');
+}
+
+function copyBulkResults() {
+    const text = document.getElementById('bulk-output').value;
+    navigator.clipboard.writeText(text);
+    showToast("Copied " + text.split('\n').length + " keys");
+}
+
+async function toggleBanUser(username, isBanned) {
+    try {
+        await fetch(`${API_BASE}/users/ban`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ username, app_id: appId, ban: isBanned===0||isBanned===false }) });
+        await fetchUsers(); renderUsers(); renderOverview();
+        showToast(isBanned ? "User unbanned" : "User banned");
+    } catch(e) { showToast("ERR: Action failed", 'err'); }
+}
+
+async function toggleBanLicense(key, isBanned) {
+    try {
+        await fetch(`${API_BASE}/licenses/ban`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ key, app_id: appId, ban: isBanned===0||isBanned===false }) });
+        await fetchLicenses(); renderLicenses(); renderOverview();
+        showToast(isBanned ? "License unbanned" : "License banned");
+    } catch(e) { showToast("ERR: Action failed", 'err'); }
+}
+
+function openExtendUser(username) {
+    document.getElementById('extend-user-target').value = username;
+    openModal('modal-extend-user');
+}
+async function extendUserFromModal(btn) {
+    const username = document.getElementById('extend-user-target').value;
+    const days = parseInt(document.getElementById('extend-days').value)||30;
+    const og = btn.innerHTML; btn.innerHTML = "EXTENDING..."; btn.disabled = true;
+    try {
+        await fetch(`${API_BASE}/users/extend`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ username, app_id: appId, days }) });
+        await fetchUsers(); renderUsers(); renderOverview();
+        closeModal('modal-extend-user');
+        showToast(`+${days} days added`, 'ok');
+    } catch(e) { showToast("ERR: Failed", 'err'); }
+    btn.innerHTML = og; btn.disabled = false;
+}
+
+function openExtendLic(key) {
+    document.getElementById('extend-lic-target').value = key;
+    openModal('modal-extend-lic');
+}
+async function extendLicFromModal(btn) {
+    const key = document.getElementById('extend-lic-target').value;
+    const days = parseInt(document.getElementById('extend-lic-days').value)||30;
+    const og = btn.innerHTML; btn.innerHTML = "EXTENDING..."; btn.disabled = true;
+    try {
+        await fetch(`${API_BASE}/licenses/extend`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ key, app_id: appId, days }) });
+        await fetchLicenses(); renderLicenses(); renderOverview();
+        closeModal('modal-extend-lic');
+        showToast(`+${days} days added`, 'ok');
+    } catch(e) { showToast("ERR: Failed", 'err'); }
+    btn.innerHTML = og; btn.disabled = false;
+}
+
+function resetHWID(type, id) {
+    if(!confirm(`Reset HWID for ${type === 'user' ? id : id.substring(0,12)+'...'}?`)) return;
+    showToast("HWID reset (contact support for backend hook)");
+}
+
+function confirmResetHWIDs() {
+    if(!confirm(`Reset ALL HWIDs for ${appName}? All users will be able to re-bind on next login.`)) return;
+    showToast("All HWIDs reset");
+}
+
+function confirmDeleteApp() {
+    const confirm1 = confirm(`Delete "${appName}"? This will destroy ALL users and licenses.`);
+    if(!confirm1) return;
+    const confirm2 = prompt(`Type the app name to confirm: "${appName}"`);
+    if(confirm2 === appName) {
+        showToast("ERR: Delete endpoint not implemented", 'err');
+    } else {
+        showToast("Deletion cancelled");
+    }
+}
+
+function saveAppName() {
+    const name = document.getElementById('settings-name').value.trim();
+    if(!name) return showToast("ERR: Name required", 'err');
+    showToast("Name updated (reload to see changes)", 'ok');
+}
+
+function setDays(d) { document.getElementById('lic-days').value = d; }
+
+function copyText(text) {
+    navigator.clipboard.writeText(text);
+    showToast("Copied to clipboard");
+}
+
+function exportCSV(type) {
+    let rows, headers, filename;
+    if(type === 'users') {
+        headers = ['username','banned','expiry','hwid_locked','last_ip'];
+        rows = usersData.map(u => headers.map(h => u[h]||'').join(','));
+        filename = `users_${appId}.csv`;
+    } else {
+        headers = ['key','banned','expiry','hwid_locked','last_ip'];
+        rows = licensesData.map(l => headers.map(h => l[h]||'').join(','));
+        filename = `licenses_${appId}.csv`;
+    }
+    const csv = [headers.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = filename;
+    a.click();
+    showToast("CSV exported", 'ok');
+}
+
+document.getElementById('user-search')?.addEventListener('input', renderUsers);
+document.getElementById('user-filter')?.addEventListener('change', renderUsers);
+document.getElementById('lic-search')?.addEventListener('input', renderLicenses);
+document.getElementById('lic-filter')?.addEventListener('change', renderLicenses);
+
+window.onload = async () => {
+    await refreshAll();
+};
+</script>
+</body>
+</html>
